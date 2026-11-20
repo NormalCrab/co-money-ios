@@ -3,7 +3,8 @@ import SwiftUI
 
 /// 語音記帳（設計畫布「Voice」，ios-design §1.1）。
 ///
-/// 按住說話、放開停止；往上滑取消。辨識出的文字可以修改再送出。
+/// 按住說話，放開就送出解析（不用再按「送出」；Alex 2026-11-20）；往上滑取消。
+/// 辨識錯的字在確認頁修改，確認頁也可以掛 tag。
 /// 不方便說話、或要貼上一段文字（銀行簡訊、分帳訊息）時可以改用打字，一句話可以寫好幾筆。
 struct VoiceEntryView: View {
     @Environment(AppModel.self) private var model
@@ -20,9 +21,14 @@ struct VoiceEntryView: View {
     /// 手指正按在麥克風上。錄音自動停在 60 秒時手指通常還沒放開，
     /// 不能因為手指又動了一下就重新開始錄。
     @State private var pressing = false
+    /// 沒送出時的說明，例如沒聽到內容、按得太短。
+    @State private var hint: String?
     /// 改用打字（取代原本首頁的「文字」入口）。
     @State private var typing = false
     @FocusState private var typingFocused: Bool
+
+    /// 按不到這麼久當作誤觸，不送出。
+    private static let minimumDuration: TimeInterval = 0.6
 
     var body: some View {
         NavigationStack {
@@ -44,9 +50,9 @@ struct VoiceEntryView: View {
                         dismiss()
                     }
                 }
-                if upload == nil && (typing || recorder.state == .finished) {
+                if upload == nil && typing {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("送出", action: submit).bold()
+                        Button("送出", action: submitTyping).bold()
                             .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
@@ -55,8 +61,12 @@ struct VoiceEntryView: View {
                 permissionDenied = !(await recorder.requestPermission())
             }
             .onChange(of: recorder.transcript) { _, transcript in text = transcript }
+            // 辨識的最後結果好了：直接送出（放開、錄滿 60 秒、切到別的 app 都會走到這裡）。
+            .onChange(of: recorder.state) { _, state in
+                if state == .finished { submitVoice() }
+            }
             .onChange(of: scenePhase) { _, phase in
-                // 錄音中切到別的 app：停下來，文字留著讓使用者回來修改送出。
+                // 錄音中切到別的 app：停下來，錄到的內容照樣送出。
                 if phase != .active, recorder.state == .recording { recorder.stop() }
             }
             .onDisappear {
@@ -73,21 +83,11 @@ struct VoiceEntryView: View {
                 .foregroundStyle(.secondary)
             Text("記到：\(model.selectedLedger?.name ?? "")").font(.subheadline)
 
-            if recorder.state == .finished {
-                TextField("辨識出的文字", text: $text, axis: .vertical)
-                    .lineLimit(2...6)
-                    .textFieldStyle(.roundedBorder)
-                    .padding(.horizontal)
-                Text("說錯了沒關係，可以直接修改文字再送出。")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-            } else {
-                Text(recorder.transcript.isEmpty ? "按住下面的按鈕說話，例如「晚餐牛肉麵 180」" : recorder.transcript)
-                    .font(.title3)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal)
-                    .frame(minHeight: 80)
-            }
+            Text(recorder.transcript.isEmpty ? "按住下面的按鈕說話，例如「晚餐牛肉麵 180」" : recorder.transcript)
+                .font(.title3)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
+                .frame(minHeight: 80)
 
             Spacer()
 
@@ -97,8 +97,18 @@ struct VoiceEntryView: View {
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
             }
+            if recorder.state == .finishing {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("辨識中…").foregroundStyle(.secondary)
+                }
+            }
             if case .failed(let message) = recorder.state {
                 Text(message).foregroundStyle(Palette.warning)
+            }
+            if let hint, recorder.state != .recording {
+                Text(hint).font(.footnote).foregroundStyle(Palette.warning)
+                    .multilineTextAlignment(.center).padding(.horizontal)
             }
             if permissionDenied {
                 Text("需要麥克風和語音辨識的權限，請到「設定」開啟，或改用打字。")
@@ -111,11 +121,11 @@ struct VoiceEntryView: View {
             }
 
             micButton
-            Text(recorder.state == .recording ? (cancelling ? "放開取消" : "放開停止・往上滑取消") : "按住說話")
+            Text(recorder.state == .recording ? (cancelling ? "放開取消" : "放開送出・往上滑取消") : "按住說話，放開就送出")
                 .font(.footnote)
                 .foregroundStyle(cancelling ? Palette.warning : .secondary)
 
-            if recorder.state != .recording {
+            if recorder.state != .recording && recorder.state != .finishing {
                 Button(action: switchToTyping) {
                     Label("改用打字", systemImage: "keyboard")
                         .font(.subheadline.weight(.medium))
@@ -152,6 +162,7 @@ struct VoiceEntryView: View {
     private func switchToTyping() {
         recorder.cancel()
         discardRecording()
+        hint = nil
         typing = true
     }
 
@@ -177,8 +188,9 @@ struct VoiceEntryView: View {
                     .onChanged { value in
                         if !pressing {
                             pressing = true
-                            if recorder.state != .recording && !permissionDenied {
+                            if recorder.state != .recording && recorder.state != .finishing && !permissionDenied {
                                 discardRecording()  // 重錄：舊的檔案不再需要
+                                hint = nil
                                 let file = model.newAttachmentURL(extension: "m4a")
                                 audioName = file.name
                                 capturedAt = Date()
@@ -191,14 +203,19 @@ struct VoiceEntryView: View {
                         pressing = false
                         if cancelling {
                             recorder.cancel()
-                            audioName = nil
+                            discardRecording()
+                        } else if recorder.state == .recording,
+                                  Date().timeIntervalSince(capturedAt) < Self.minimumDuration {
+                            recorder.cancel()
+                            discardRecording()
+                            hint = "按住按鈕說話，說完再放開。"
                         } else {
-                            recorder.stop()
+                            recorder.stop()  // 等辨識完會自動送出
                         }
                         cancelling = false
                     }
             )
-            .disabled(permissionDenied)
+            .disabled(permissionDenied || recorder.state == .finishing)
     }
 
     private func discardRecording() {
@@ -208,14 +225,22 @@ struct VoiceEntryView: View {
         audioName = nil
     }
 
-    private func submit() {
+    /// 放開後辨識完成：有文字就送出解析，沒有就請使用者再說一次或改用打字（後端只看文字，不處理音檔）。
+    private func submitVoice() {
+        guard upload == nil, let ledger = model.selectedLedger else { return }
+        let trimmed = recorder.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            discardRecording()
+            hint = recorder.isOnDevice ? "沒有聽到內容，請再按住說一次。" : "沒有辨識出文字（線上辨識需要網路），請再說一次或改用打字。"
+            return
+        }
+        upload = ParseJobUpload(ledgerId: ledger.id, source: .voice, text: trimmed,
+                                capturedAt: capturedAt, audioFile: audioName)
+    }
+
+    private func submitTyping() {
         guard let ledger = model.selectedLedger else { return }
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        if typing {
-            upload = ParseJobUpload(ledgerId: ledger.id, source: .manual, text: trimmed, capturedAt: Date())
-        } else {
-            upload = ParseJobUpload(ledgerId: ledger.id, source: .voice, text: trimmed,
-                                    capturedAt: capturedAt, audioFile: audioName)
-        }
+        upload = ParseJobUpload(ledgerId: ledger.id, source: .manual, text: trimmed, capturedAt: Date())
     }
 }

@@ -13,9 +13,15 @@ final class VoiceRecorder {
     enum State: Equatable {
         case idle
         case recording
+        /// 已經停止錄音，等辨識的最後結果（放開後通常不到一秒）。
+        case finishing
+        /// 最後的文字好了（`transcript`）。
         case finished
         case failed(String)
     }
+
+    /// 等最後結果最多幾秒：沒網路時線上辨識不會再回應，不能一直等。
+    static let finishTimeout: TimeInterval = 3
 
     static let maxDuration: TimeInterval = 60
 
@@ -35,6 +41,8 @@ final class VoiceRecorder {
     private var file: AVAudioFile?
     private var timer: Timer?
     private var startedAt: Date?
+    /// 第幾次錄音：等最後結果的逾時只對同一次錄音有效（很快重錄時，不能把新的那次提早結束）。
+    private var recordingId = 0
 
     init() {
         // 開始錄音前就要能告訴使用者是在手機上辨識還是線上辨識。
@@ -56,6 +64,7 @@ final class VoiceRecorder {
     func start(saveTo url: URL) {
         guard state != .recording else { return }
         task?.cancel()  // 上一次錄音的最後結果不能混進這次的文字
+        recordingId += 1
         transcript = ""
         levels = []
         elapsed = 0
@@ -95,8 +104,8 @@ final class VoiceRecorder {
             engine.prepare()
             try engine.start()
 
-            let onText: @Sendable (String?, Bool) -> Void = { [weak self] text, failed in
-                Task { @MainActor in self?.receive(text: text, failed: failed) }
+            let onText: @Sendable (String?, Bool, Bool) -> Void = { [weak self] text, isFinal, failed in
+                Task { @MainActor in self?.receive(text: text, isFinal: isFinal, failed: failed) }
             }
             task = recognizer?.recognitionTask(with: request, resultHandler: Self.resultHandler(onText))
 
@@ -111,12 +120,22 @@ final class VoiceRecorder {
         }
     }
 
-    /// 放開：停止錄音，文字停在可以編輯的狀態。
+    /// 放開：停止錄音，等辨識的最後結果（`finishing` → `finished`）。
     func stop() {
         guard state == .recording else { return }
         request?.endAudio()
         cleanUp()
-        state = .finished
+        guard task != nil else {
+            state = .finished
+            return
+        }
+        state = .finishing
+        let current = recordingId
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(Self.finishTimeout))
+            guard let self, self.recordingId == current, self.state == .finishing else { return }
+            self.state = .finished
+        }
     }
 
     /// 往上滑取消：丟掉錄音。
@@ -134,12 +153,13 @@ final class VoiceRecorder {
         if levels.count > 40 { levels.removeFirst(levels.count - 40) }
     }
 
-    private func receive(text: String?, failed: Bool) {
+    private func receive(text: String?, isFinal: Bool, failed: Bool) {
         if let text { transcript = text }
         if failed, state == .recording, transcript.isEmpty {
-            // 沒網路又不支援離線辨識：音檔照樣存著，文字讓使用者自己打。
+            // 沒網路又不支援離線辨識：沒有文字可以送，畫面會請使用者改用打字。
             isOnDevice = false
         }
+        if state == .finishing, isFinal || failed { state = .finished }
     }
 
     nonisolated private static func tap(request: SFSpeechAudioBufferRecognitionRequest, file: AVAudioFile,
@@ -151,10 +171,10 @@ final class VoiceRecorder {
         }
     }
 
-    nonisolated private static func resultHandler(_ onText: @escaping @Sendable (String?, Bool) -> Void)
+    nonisolated private static func resultHandler(_ onText: @escaping @Sendable (String?, Bool, Bool) -> Void)
         -> (SFSpeechRecognitionResult?, Error?) -> Void {
         { result, error in
-            onText(result?.bestTranscription.formattedString, error != nil)
+            onText(result?.bestTranscription.formattedString, result?.isFinal ?? false, error != nil)
         }
     }
 

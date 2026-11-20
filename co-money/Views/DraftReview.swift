@@ -4,6 +4,7 @@ import SwiftUI
 /// 確認解析結果（§0 原則 3：LLM 的結果一律經過使用者確認）。
 ///
 /// 每筆的交易 `id` 在第一次顯示時就決定好，之後確認重送都用同一個（§3.1）。
+/// 可以選 tag，套用到這次加入的每一筆（Alex 2026-11-20）。
 struct DraftReview: View {
     @Environment(AppModel.self) private var model
     let job: ParseJob
@@ -13,6 +14,7 @@ struct DraftReview: View {
 
     @State private var items: [Item] = []
     @State private var editing: Item?
+    @State private var tagIds: Set<UUID> = []
 
     struct Item: Identifiable, Hashable {
         var input: TransactionInput
@@ -57,6 +59,31 @@ struct DraftReview: View {
             }
         }
 
+        if !tagChoices.isEmpty {
+            Section {
+                ForEach(tagChoices) { tag in
+                    Button {
+                        if tagIds.contains(tag.id) { tagIds.remove(tag.id) } else { tagIds.insert(tag.id) }
+                    } label: {
+                        HStack {
+                            TagDot(key: tag.colorKey)
+                            Text(tag.name).foregroundStyle(.primary)
+                            Spacer()
+                            if tagIds.contains(tag.id) {
+                                Image(systemName: "checkmark").foregroundStyle(Palette.accent)
+                            }
+                        }
+                    }
+                }
+            } header: {
+                Text("Tag")
+            } footer: {
+                if selected.count > 1 {
+                    Text("套用到這次加入的每一筆；有期限的 tag 只會掛在日期落在期限內的那幾筆。")
+                }
+            }
+        }
+
         Section {
             Button {
                 Task { await confirm() }
@@ -84,6 +111,24 @@ struct DraftReview: View {
 
     private var selected: [TransactionInput] { items.filter(\.included).map(\.input) }
 
+    private var timeZone: TimeZone { model.ledgers.first { $0.id == job.ledgerId }?.timeZone ?? model.timeZone }
+
+    /// 可以選的 tag：目前帳本的 tag 裡，涵蓋任何一筆勾選交易日期的（同記一筆的規則）。
+    /// 解析結果記到別的帳本時不顯示：手上只有目前帳本的 tag。
+    private var tagChoices: [Tag] {
+        guard job.ledgerId == model.selectedLedger?.id else { return [] }
+        let days = selected.map { LocalDate($0.transactionDate, in: timeZone) }
+        return model.tags.filter { tag in days.contains { tag.covers($0) } }
+    }
+
+    /// 選的 tag 掛到每一筆上，只掛期限涵蓋那筆日期的（後端會拒絕期限外的週期 tag）。
+    private func withTags(_ input: TransactionInput) -> TransactionInput {
+        let day = LocalDate(input.transactionDate, in: timeZone)
+        var tagged = input
+        tagged.tagIds = model.tags.filter { tagIds.contains($0.id) && $0.covers(day) }.map(\.id)
+        return tagged
+    }
+
     private func toggle(_ item: Item) {
         guard let index = items.firstIndex(of: item) else { return }
         items[index].included.toggle()
@@ -98,7 +143,7 @@ struct DraftReview: View {
     }
 
     private func confirm() async {
-        await model.confirm(job, transactions: selected)
+        await model.confirm(job, transactions: selected.map(withTags))
         onFinish()
     }
 }
