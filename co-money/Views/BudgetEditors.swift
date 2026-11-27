@@ -248,13 +248,13 @@ struct TagRulesView: View {
     private func summary(_ rule: TagRule) -> String {
         let today = model.today
         var parts = [rule.frequency.label]
-        parts.append(rule.budgetAmount.map { "預算 \($0.display)" } ?? "沒有預算金額")
+        parts.append(rule.budgetAmount.map { String(localized: "預算 \($0.display)") } ?? String(localized: "沒有預算金額"))
         if rule.startDate > today {
-            parts.append("\(DateText.shortDay(rule.startDate, today: today)) 開始")
+            parts.append(String(localized: "\(DateText.shortDay(rule.startDate, today: today)) 開始"))
         }
         if let end = rule.endDate {
             let day = DateText.shortDay(end, today: today)
-            parts.append(rule.isOngoing(today: today) ? "到 \(day)" : "\(day) 結束")
+            parts.append(rule.isOngoing(today: today) ? String(localized: "到 \(day)") : String(localized: "\(day) 結束"))
         }
         return parts.joined(separator: "・")
     }

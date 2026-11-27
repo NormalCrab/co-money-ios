@@ -77,7 +77,7 @@ struct HomeView: View {
     private var monthCard: some View {
         VStack(alignment: .leading, spacing: 6) {
             MonthMenu().font(.subheadline)
-            Text(model.isCurrentMonth ? "本月花費" : "\(model.month.month) 月花費")
+            Text(model.isCurrentMonth ? "本月花費" : "\(model.month.shortLabel)花費")
                 .font(.footnote).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(model.monthSpent.display).font(.system(size: 40, weight: .bold, design: .rounded))

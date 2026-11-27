@@ -75,8 +75,8 @@ struct ProfileView: View {
     /// 有待上傳資料時要先警告（§3.3）。
     private var logoutMessage: String {
         model.hasUnsentData
-            ? "還有 \(model.outboxItems.count) 筆資料沒有上傳。登出後要用同一個帳號登入才會送出。"
-            : "確定要登出嗎？"
+            ? String(localized: "還有 \(model.outboxItems.count) 筆資料沒有上傳。登出後要用同一個帳號登入才會送出。")
+            : String(localized: "確定要登出嗎？")
     }
 }
 
@@ -141,8 +141,8 @@ private struct ReminderSection: View {
     private static func describe(_ date: Date) -> String {
         let calendar = Calendar.current
         let time = date.formatted(.dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
-        if calendar.isDateInToday(date) { return "今天 \(time)" }
-        if calendar.isDateInTomorrow(date) { return "明天 \(time)" }
+        if calendar.isDateInToday(date) { return String(localized: "今天 \(time)") }
+        if calendar.isDateInTomorrow(date) { return String(localized: "明天 \(time)") }
         return date.formatted(.dateTime.month(.defaultDigits).day()) + " " + time
     }
 }

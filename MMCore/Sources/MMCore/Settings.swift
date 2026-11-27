@@ -12,9 +12,9 @@ public enum Frequency: String, Codable, CaseIterable, Sendable, Identifiable {
 
     public var label: String {
         switch self {
-        case .weekly: "每週"
-        case .monthly: "每月"
-        case .yearly: "每年"
+        case .weekly: localized("每週", "Weekly")
+        case .monthly: localized("每月", "Monthly")
+        case .yearly: localized("每年", "Yearly")
         }
     }
 }

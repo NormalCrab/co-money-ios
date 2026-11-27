@@ -112,8 +112,8 @@ struct OfflineBanner: View {
     }
 
     private var text: String {
-        guard let updatedAt = model.updatedAt else { return "離線中" }
-        return "離線中・資料更新於 \(DateText.time(updatedAt, in: model.timeZone))"
+        guard let updatedAt = model.updatedAt else { return String(localized: "離線中") }
+        return String(localized: "離線中・資料更新於 \(DateText.time(updatedAt, in: model.timeZone))")
     }
 }
 
@@ -183,7 +183,7 @@ struct LedgerMenu: View {
             menu
         } else {
             // 只有一個帳本時不用切換，只顯示名稱。
-            Text(model.selectedLedger?.name ?? "帳本").font(.headline)
+            Text(model.selectedLedger?.name ?? String(localized: "帳本")).font(.headline)
         }
     }
 
@@ -202,7 +202,7 @@ struct LedgerMenu: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text(model.selectedLedger?.name ?? "帳本").font(.headline)
+                Text(model.selectedLedger?.name ?? String(localized: "帳本")).font(.headline)
                 Image(systemName: "chevron.down").font(.caption)
             }
             .foregroundStyle(.primary)

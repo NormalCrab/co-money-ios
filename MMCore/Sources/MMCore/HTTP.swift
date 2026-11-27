@@ -78,11 +78,11 @@ public enum APIError: Error, Hashable, Sendable {
     /// 給使用者看的訊息。
     public var message: String {
         switch self {
-        case .offline: "沒有網路，連線後會自動送出"
-        case .unauthorized: "登入已過期，請重新登入"
+        case .offline: localized("沒有網路，連線後會自動送出", "You're offline. It'll be sent when you're back online.")
+        case .unauthorized: localized("登入已過期，請重新登入", "Your session expired. Sign in again.")
         case .client(_, let message, _): message
-        case .server: "伺服器暫時有問題，稍後會自動重試"
-        case .decoding: "伺服器的回應格式不對，請更新 app"
+        case .server: localized("伺服器暫時有問題，稍後會自動重試", "The server is having trouble. It'll retry automatically.")
+        case .decoding: localized("伺服器的回應格式不對，請更新 app", "Unexpected server response. Update the app.")
         }
     }
 
@@ -99,10 +99,10 @@ public enum APIError: Error, Hashable, Sendable {
 
     private static func defaultMessage(_ status: Int) -> String {
         switch status {
-        case 403: "沒有權限（可能已經被移出這個帳本）"
-        case 404: "找不到這筆資料，可能已經被刪除"
-        case 409: "資料衝突，請重新整理"
-        default: "資料有誤（\(status)）"
+        case 403: localized("沒有權限（可能已經被移出這個帳本）", "No permission. You may have been removed from this ledger.")
+        case 404: localized("找不到這筆資料，可能已經被刪除", "Not found. It may have been deleted.")
+        case 409: localized("資料衝突，請重新整理", "Conflict. Pull to refresh.")
+        default: localized("資料有誤（\(status)）", "Invalid data (\(status))")
         }
     }
 }

@@ -38,8 +38,19 @@ public struct YearMonth: Hashable, Comparable, Sendable, Codable, CustomStringCo
         YearMonth(date, in: timeZone) == self
     }
 
-    /// 「2026 年 10 月」
-    public var label: String { "\(year) 年 \(month) 月" }
+    /// 「2026 年 10 月」、「Oct 2026」
+    public var label: String { label(in: .current) }
+
+    public func label(in language: AppLanguage) -> String {
+        localized("\(year) 年 \(month) 月", "\(DateText.monthNames[month - 1]) \(year)", language)
+    }
+
+    /// 不帶年份：「10 月」、「Oct」。
+    public var shortLabel: String { shortLabel(in: .current) }
+
+    public func shortLabel(in language: AppLanguage) -> String {
+        localized("\(month) 月", DateText.monthNames[month - 1], language)
+    }
 
     public var description: String { String(format: "%04d-%02d", year, month) }
 
@@ -48,25 +59,29 @@ public struct YearMonth: Hashable, Comparable, Sendable, Codable, CustomStringCo
     }
 }
 
-/// 畫面上的日期文字，例如「今天 10/27（二）」、「昨天」、「10/25（日）」。
+/// 畫面上的日期文字，例如「今天 10/27（二）」、「昨天」、「10/25（日）」；英文是「Today 10/27 (Tue)」。
 public enum DateText {
     private static let weekdays = ["日", "一", "二", "三", "四", "五", "六"]
+    private static let englishWeekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+    static let monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
     /// 交易列表的日期分組標題。
-    public static func dayHeader(_ day: LocalDate, today: LocalDate) -> String {
-        let base = "\(day.month)/\(day.day)（\(weekday(day))）"
+    public static func dayHeader(_ day: LocalDate, today: LocalDate, language: AppLanguage = .current) -> String {
+        let index = weekdayIndex(day)
+        let base = localized("\(day.month)/\(day.day)（\(weekdays[index])）",
+                             "\(day.month)/\(day.day) (\(englishWeekdays[index]))", language)
         switch daysBetween(day, today) {
-        case 0: return "今天 " + base
-        case 1: return "昨天 " + base
+        case 0: return localized("今天 ", "Today ", language) + base
+        case 1: return localized("昨天 ", "Yesterday ", language) + base
         default: return day.year == today.year ? base : "\(day.year)/" + base
         }
     }
 
     /// 簡短的相對日期：「今天」、「昨天」、「10/25」。
-    public static func shortDay(_ day: LocalDate, today: LocalDate) -> String {
+    public static func shortDay(_ day: LocalDate, today: LocalDate, language: AppLanguage = .current) -> String {
         switch daysBetween(day, today) {
-        case 0: "今天"
-        case 1: "昨天"
+        case 0: localized("今天", "Today", language)
+        case 1: localized("昨天", "Yesterday", language)
         default: day.year == today.year ? "\(day.month)/\(day.day)" : "\(day.year)/\(day.month)/\(day.day)"
         }
     }
@@ -93,10 +108,11 @@ public enum DateText {
         return String(format: "%d:%02d", parts.hour!, parts.minute!)
     }
 
-    static func weekday(_ day: LocalDate) -> String {
+    /// 星期幾，0 是星期日。
+    static func weekdayIndex(_ day: LocalDate) -> Int {
         let calendar = Calendar.gregorian(TimeZone(identifier: "UTC")!)
         let date = calendar.date(from: DateComponents(year: day.year, month: day.month, day: day.day))!
-        return weekdays[calendar.component(.weekday, from: date) - 1]
+        return calendar.component(.weekday, from: date) - 1
     }
 
     /// `to` 比 `from` 晚幾天。

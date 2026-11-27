@@ -16,7 +16,7 @@ enum Server: String, CaseIterable, Identifiable {
         }
     }
 
-    var label: String { self == .staging ? "測試（staging）" : "正式" }
+    var label: String { self == .staging ? String(localized: "測試（staging）") : String(localized: "正式") }
 
     static var saved: Server {
         if let raw = UserDefaults.standard.string(forKey: "server"), let server = Server(rawValue: raw) {
@@ -497,7 +497,7 @@ final class AppModel {
             loadError = nil  // 離線有橫幅了
         case .server:
             // 讀取失敗不會讓資料不見：已上傳的在伺服器上，還沒上傳的留在手機的待上傳佇列。
-            loadError = "伺服器暫時有問題・顯示的是上次更新的資料"
+            loadError = String(localized: "伺服器暫時有問題・顯示的是上次更新的資料")
         default:
             loadError = error.message
         }

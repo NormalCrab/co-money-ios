@@ -154,7 +154,7 @@ struct ReceiptEntryView: View {
                                     text: ReceiptText.compose(ocr: text, invoice: scan.invoice),
                                     capturedAt: capturedAt, imageFile: name)
         } catch {
-            self.error = "存照片失敗：\(error.localizedDescription)"
+            self.error = String(localized: "存照片失敗：\(error.localizedDescription)")
         }
     }
 }

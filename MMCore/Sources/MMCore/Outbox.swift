@@ -46,13 +46,13 @@ public enum OutboxOperation: Codable, Hashable, Sendable {
             return [input.description, amount].filter { !$0.isEmpty }.joined(separator: " ")
         case .createParseJob(let upload):
             switch upload.source {
-            case .receipt: return "收據"
+            case .receipt: return localized("收據", "Receipt")
             case .voice, .manual: return "「\(upload.text.prefix(20))」"
             }
         case .confirmParseJob(_, let transactions):
-            return "加入 \(transactions.count) 筆"
+            return localized("加入 \(transactions.count) 筆", "Add \(transactions.count)")
         case .discardParseJob:
-            return "捨棄解析結果"
+            return localized("捨棄解析結果", "Discard parsed result")
         }
     }
 }
@@ -281,7 +281,8 @@ public actor Outbox {
             // 工作已經被刪掉，或已經確認過了：捨棄這件事不用再做。
             return .done
         case (.client(409, _, _), .createTransaction), (.client(409, _, _), .createParseJob):
-            return .needsAttention("這筆資料的編號和別人的重複，請捨棄後重新記一次")
+            return .needsAttention(localized("這筆資料的編號和別人的重複，請捨棄後重新記一次",
+                                             "This entry's ID conflicts with another one. Discard it and record it again."))
         case (.client(_, let message, _), _):
             return .needsAttention(message)
         case (.decoding, _):
@@ -335,7 +336,9 @@ public struct APIOutboxSender: OutboxSender {
         do {
             return try Data(contentsOf: attachments.appendingPathComponent(name))
         } catch {
-            throw APIError.client(status: 0, message: "找不到錄音或照片檔，請捨棄後重新記一次", fieldErrors: [:])
+            throw APIError.client(status: 0, message: localized("找不到錄音或照片檔，請捨棄後重新記一次",
+                                                                "The recording or photo is missing. Discard this entry and record it again."),
+                                  fieldErrors: [:])
         }
     }
 }

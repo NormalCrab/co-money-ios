@@ -94,6 +94,6 @@ struct BudgetRow: View {
     private var period: String {
         let range = DateText.period(start: tag.periodStart, end: tag.periodEnd)
         if tag.isPeriodic { return range ?? "" }
-        return range.map { "一次性・\($0)" } ?? "一次性"
+        return range.map { String(localized: "一次性・\($0)") } ?? String(localized: "一次性")
     }
 }

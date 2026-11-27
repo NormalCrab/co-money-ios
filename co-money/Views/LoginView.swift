@@ -56,7 +56,7 @@ struct LoginView: View {
                     }
                 }
                 Section {
-                    Text("註冊、帳本成員和匯率的設定請到網頁版。")
+                    Text("還沒有帳號的話，請先到網頁版註冊。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

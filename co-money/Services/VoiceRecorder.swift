@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import MMCore
 import Speech
 
 /// 錄音並即時辨識成文字（ios-design §1.1）。
@@ -35,7 +36,7 @@ final class VoiceRecorder {
     private(set) var audioFile: URL?
 
     private let engine = AVAudioEngine()
-    private var recognizer: SFSpeechRecognizer? = SFSpeechRecognizer(locale: Locale(identifier: "zh-TW"))
+    private var recognizer: SFSpeechRecognizer? = SFSpeechRecognizer(locale: AppLanguage.current.speechLocale)
     private var request: SFSpeechAudioBufferRecognitionRequest?
     private var task: SFSpeechRecognitionTask?
     private var file: AVAudioFile?
@@ -115,7 +116,7 @@ final class VoiceRecorder {
                 Task { @MainActor in self?.tick() }
             }
         } catch {
-            state = .failed("沒辦法開始錄音：\(error.localizedDescription)")
+            state = .failed(String(localized: "沒辦法開始錄音：\(error.localizedDescription)"))
             cleanUp()
         }
     }

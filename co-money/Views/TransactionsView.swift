@@ -121,7 +121,7 @@ struct TransactionsView: View {
                 Button(item.label) { category = item }
             }
         } label: {
-            Text(category?.label ?? "分類")
+            Text(category?.label ?? String(localized: "分類"))
         }
     }
 
@@ -177,8 +177,8 @@ struct TransactionRow: View {
             parts.append(DateText.shortDay(LocalDate(transaction.transactionDate, in: model.timeZone), today: model.today))
         }
         parts.append(transaction.payer.username)
-        if transaction.transactionType == .income { parts.append("收入") }
-        if transaction.recurringRule != nil { parts.append("固定收支") }
+        if transaction.transactionType == .income { parts.append(String(localized: "收入")) }
+        if transaction.recurringRule != nil { parts.append(String(localized: "固定收支")) }
         return parts.joined(separator: "・")
     }
 }

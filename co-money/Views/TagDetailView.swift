@@ -85,7 +85,7 @@ struct TagDetailView: View {
         let loaded = model.transactions.filter { $0.tags.contains { $0.id == tag.id } }
         if transactions == nil { transactions = loaded }
         guard !model.isOffline else {
-            notice = "離線中，只顯示這個月的交易。"
+            notice = String(localized: "離線中，只顯示這個月的交易。")
             return
         }
         do {
@@ -95,7 +95,7 @@ struct TagDetailView: View {
         } catch {
             transactions = loaded
             let reason = (error as? APIError)?.message ?? error.localizedDescription
-            notice = "讀取失敗，只顯示這個月的交易。（\(reason)）"
+            notice = String(localized: "讀取失敗，只顯示這個月的交易。（\(reason)）")
         }
     }
 }

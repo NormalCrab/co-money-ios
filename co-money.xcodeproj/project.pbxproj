@@ -97,6 +97,7 @@
 			knownRegions = (
 				en,
 				Base,
+				"zh-Hant",
 			);
 			mainGroup = B618A5652F694E66000B8127;
 			minimizedProjectReferenceProxies = 1;

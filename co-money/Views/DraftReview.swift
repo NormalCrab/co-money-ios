@@ -52,7 +52,7 @@ struct DraftReview: View {
             }
         } header: {
             let ledger = model.ledgers.first { $0.id == job.ledgerId }?.name ?? ""
-            Text([title, ledger, "點一下可以修改"].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "・"))
+            Text([title, ledger, String(localized: "點一下可以修改")].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: "・"))
         } footer: {
             if job.source != .receipt, !job.text.isEmpty {
                 Text("原文：\(job.text)")
@@ -138,7 +138,7 @@ struct DraftReview: View {
         let timeZone = model.ledgers.first { $0.id == input.ledgerId }?.timeZone ?? model.timeZone
         let day = LocalDate(input.transactionDate, in: timeZone)
         var parts = [input.category.label, DateText.shortDay(day, today: LocalDate(Date(), in: timeZone))]
-        if let notes = input.notes { parts.append("備註：\(notes)") }
+        if let notes = input.notes { parts.append(String(localized: "備註：\(notes)")) }
         return parts.joined(separator: "・")
     }
 
@@ -242,7 +242,7 @@ struct ParseProgress: View {
                 DraftReview(job: job) { dismiss() }
             } else if let job, job.status == .failed {
                 Section {
-                    Label(job.error.isEmpty ? "解析失敗" : job.error, systemImage: "exclamationmark.triangle")
+                    Label(job.error.isEmpty ? String(localized: "解析失敗") : job.error, systemImage: "exclamationmark.triangle")
                         .foregroundStyle(Palette.warning)
                     if let retryError {
                         Text(retryError).font(.caption).foregroundStyle(Palette.warning)

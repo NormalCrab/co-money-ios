@@ -15,10 +15,10 @@ enum ReceiptScanner {
     static func scan(_ image: UIImage) async throws -> Result {
         let resized = image.resized(maxSide: 2048)
         guard let cgImage = resized.cgImage else {
-            throw NSError(domain: "ReceiptScanner", code: 1, userInfo: [NSLocalizedDescriptionKey: "讀不到這張照片"])
+            throw NSError(domain: "ReceiptScanner", code: 1, userInfo: [NSLocalizedDescriptionKey: String(localized: "讀不到這張照片")])
         }
         guard let jpeg = resized.compressedJPEG(maxBytes: 1_000_000) else {
-            throw NSError(domain: "ReceiptScanner", code: 2, userInfo: [NSLocalizedDescriptionKey: "照片壓縮失敗"])
+            throw NSError(domain: "ReceiptScanner", code: 2, userInfo: [NSLocalizedDescriptionKey: String(localized: "照片壓縮失敗")])
         }
         // QR 用原圖找：縮小到 2048 px 之後，收據上的小 QR 可能糊到解不出來。
         let original = image.cgImage ?? cgImage

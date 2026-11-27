@@ -7,7 +7,11 @@ public enum TransactionType: String, Codable, Sendable, CaseIterable, Hashable {
     case expense = "EXPENSE"
     case income = "INCOME"
 
-    public var label: String { self == .expense ? "支出" : "收入" }
+    public var label: String { label(in: .current) }
+
+    public func label(in language: AppLanguage) -> String {
+        self == .expense ? localized("支出", "Expense", language) : localized("收入", "Income", language)
+    }
 }
 
 /// 8 個固定分類（v2-design §11）。收入和支出共用同一份。
@@ -25,16 +29,18 @@ public enum TransactionCategory: String, Codable, Sendable, CaseIterable, Identi
 
     public var id: String { rawValue }
 
-    public var label: String {
+    public var label: String { label(in: .current) }
+
+    public func label(in language: AppLanguage) -> String {
         switch self {
-        case .food: "食"
-        case .clothing: "衣"
-        case .housing: "住"
-        case .transport: "行"
-        case .education: "育"
-        case .entertainment: "樂"
-        case .medical: "醫"
-        case .other: "其他"
+        case .food: localized("食", "Food", language)
+        case .clothing: localized("衣", "Clothing", language)
+        case .housing: localized("住", "Housing", language)
+        case .transport: localized("行", "Transport", language)
+        case .education: localized("育", "Education", language)
+        case .entertainment: localized("樂", "Entertainment", language)
+        case .medical: localized("醫", "Medical", language)
+        case .other: localized("其他", "Other", language)
         }
     }
 }
@@ -276,9 +282,9 @@ public enum ParseSource: String, Codable, Sendable, Hashable {
 
     public var label: String {
         switch self {
-        case .manual: "文字"
-        case .voice: "語音"
-        case .receipt: "照片"
+        case .manual: localized("文字", "Text")
+        case .voice: localized("語音", "Voice")
+        case .receipt: localized("照片", "Photo")
         }
     }
 }

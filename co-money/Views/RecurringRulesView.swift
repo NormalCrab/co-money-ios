@@ -10,14 +10,17 @@ extension LocalDate {
     }
 }
 
-private let weekdayNames = ["週一", "週二", "週三", "週四", "週五", "週六", "週日"]
+private let weekdayNames = [
+    String(localized: "每週一"), String(localized: "每週二"), String(localized: "每週三"), String(localized: "每週四"),
+    String(localized: "每週五"), String(localized: "每週六"), String(localized: "每週日"),
+]
 
 /// 這條規則的排程說明：「每月 5 日」「每週三」「每年 10 月 5 日」。
 private func scheduleText(frequency: Frequency, day: Int, startMonth: Int) -> String {
     switch frequency {
-    case .weekly: "每" + weekdayNames[min(max(day, 1), 7) - 1]
-    case .monthly: "每月 \(day) 日"
-    case .yearly: "每年 \(startMonth) 月 \(day) 日"
+    case .weekly: weekdayNames[min(max(day, 1), 7) - 1]
+    case .monthly: String(localized: "每月 \(day) 日")
+    case .yearly: String(localized: "每年 \(startMonth) 月 \(day) 日")
     }
 }
 
@@ -103,11 +106,11 @@ struct RecurringRuleRow: View {
     private var detail: String {
         var parts = [scheduleText(frequency: rule.frequency, day: rule.day, startMonth: rule.startDate.month)]
         if !rule.isActive {
-            parts.append("已停用")
+            parts.append(String(localized: "已停用"))
         } else if rule.willRunAgain {
-            parts.append("下次 \(rule.nextRunDate.month)/\(rule.nextRunDate.day)")
+            parts.append(String(localized: "下次 \(rule.nextRunDate.month)/\(rule.nextRunDate.day)"))
         } else {
-            parts.append("已結束")
+            parts.append(String(localized: "已結束"))
         }
         return parts.joined(separator: "・")
     }
@@ -195,10 +198,13 @@ struct RecurringRuleEditor: View {
                 } header: {
                     Text("排程")
                 } footer: {
-                    Text(scheduleSummary + (frequency == .monthly || frequency == .yearly
-                                            ? "。遇到較短的月份，會用該月最後一天。" : "。")
-                         + "到期時自動記帳，不用再手動記。"
-                         + (prefill != nil ? "從這筆的下一期開始，這筆不會被重複記。" : ""))
+                    // 句子分開翻譯再接起來：英文的句號和空白跟中文不同，所以標點也放在翻譯裡。
+                    Text([String(localized: "\(scheduleSummary)。"),
+                          frequency == .monthly || frequency == .yearly
+                              ? String(localized: "遇到較短的月份，會用該月最後一天。") : nil,
+                          String(localized: "到期時自動記帳，不用再手動記。"),
+                          prefill != nil ? String(localized: "從這筆的下一期開始，這筆不會被重複記。") : nil]
+                        .compactMap { $0 }.joined(separator: AppLanguage.current == .english ? " " : ""))
                 }
 
                 if !tagChoices.isEmpty {

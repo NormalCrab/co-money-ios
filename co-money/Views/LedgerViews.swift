@@ -60,8 +60,8 @@ struct LedgersView: View {
     }
 
     private func summary(_ ledger: Ledger) -> String {
-        var parts = [ledger.isPersonal ? "私人" : "家庭", ledger.currency]
-        if let count = ledger.memberCount, !ledger.isPersonal { parts.append("\(count) 位成員") }
+        var parts = [ledger.isPersonal ? String(localized: "私人") : String(localized: "家庭"), ledger.currency]
+        if let count = ledger.memberCount, !ledger.isPersonal { parts.append(String(localized: "\(count) 位成員")) }
         if let role = ledger.role { parts.append(role.label) }
         return parts.joined(separator: "・")
     }
@@ -298,11 +298,11 @@ struct MembersView: View {
 
         var title: String {
             switch self {
-            case .makeAdmin: "設為管理員"
-            case .makeMember: "設為一般成員"
-            case .deactivate: "停用"
-            case .activate: "重新啟用"
-            case .transfer: "轉移擁有權給他"
+            case .makeAdmin: String(localized: "設為管理員")
+            case .makeMember: String(localized: "設為一般成員")
+            case .deactivate: String(localized: "停用")
+            case .activate: String(localized: "重新啟用")
+            case .transfer: String(localized: "轉移擁有權給他")
             }
         }
 
@@ -533,7 +533,7 @@ struct ExchangeRatesView: View {
     private func makeRows(_ rates: [ExchangeRate]) -> [Row] {
         rates.map { rate in
             let parts = [rate.updatedBy?.username,
-                         rate.updatedAt.map { "\($0.formatted(.dateTime.month().day())) 更新" }].compactMap { $0 }
+                         rate.updatedAt.map { String(localized: "\($0.formatted(.dateTime.month().day())) 更新") }].compactMap { $0 }
             return Row(currency: rate.currency, text: rate.rate.apiString,
                        note: parts.isEmpty ? nil : parts.joined(separator: "・"))
         }

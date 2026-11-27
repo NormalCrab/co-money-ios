@@ -199,10 +199,11 @@
 | ID | 需求 | 狀態 |
 |---|---|---|
 | M1 | 最低 iOS 17；Swift 6 語言模式（嚴格並行檢查），不能有 `dispatch_assert_queue` crash。 | 初稿 |
-| M2 | 介面全部繁體中文；金額用千分位，不顯示多餘的小數。 | 初稿 |
-| M3 | Info.plist 權限說明：麥克風、語音辨識、相機、相簿（寫在 `co-money.xcodeproj` 的 build settings，`INFOPLIST_KEY_*`）。 | 初稿 |
+| M2 | 介面繁體中文和英文（M6）；金額用千分位，不顯示多餘的小數。 | 初稿 |
+| M3 | Info.plist 權限說明：麥克風、語音辨識、相機、相簿（中文寫在 `co-money.xcodeproj` 的 build settings `INFOPLIST_KEY_*`，兩種語言的翻譯在 `co-money/InfoPlist.xcstrings`）。 | 初稿 |
 | M4 | App icon。 | 完成（沿用 co-money 的 icon） |
 | M5 | 深色模式看起來正常。 | 未驗證 |
+| M6 | **中英文**：畫面支援繁體中文和英文，跟著手機語言（也可以在 iPhone「設定 → co-money → 語言」單獨設定）；其他語言顯示英文。權限說明、通知內容、分類名稱、日期文字都要翻譯。語音辨識的語系跟著 app 語言（中文 zh-TW、英文 en-US）。後端回來的文字（錯誤訊息、解析描述）不在 app 翻譯。（Alex 2026-11-27，上架前） | 初稿 |
 
 ---
 

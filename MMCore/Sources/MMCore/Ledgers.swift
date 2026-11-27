@@ -10,9 +10,9 @@ public enum MemberRole: String, Codable, Sendable, CaseIterable {
 
     public var label: String {
         switch self {
-        case .owner: "擁有者"
-        case .admin: "管理員"
-        case .member: "成員"
+        case .owner: localized("擁有者", "Owner")
+        case .admin: localized("管理員", "Admin")
+        case .member: localized("成員", "Member")
         }
     }
 }

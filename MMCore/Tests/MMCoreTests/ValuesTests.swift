@@ -63,10 +63,26 @@ struct CalendarTests {
     @Test("交易列表的日期標題")
     func dayHeader() {
         let today = LocalDate(year: 2026, month: 10, day: 27)
-        #expect(DateText.dayHeader(today, today: today) == "今天 10/27（二）")
-        #expect(DateText.dayHeader(LocalDate(year: 2026, month: 10, day: 26), today: today) == "昨天 10/26（一）")
-        #expect(DateText.dayHeader(LocalDate(year: 2026, month: 10, day: 25), today: today) == "10/25（日）")
-        #expect(DateText.dayHeader(LocalDate(year: 2025, month: 12, day: 31), today: today) == "2025/12/31（三）")
+        func header(_ day: LocalDate) -> String { DateText.dayHeader(day, today: today, language: .traditionalChinese) }
+        #expect(header(today) == "今天 10/27（二）")
+        #expect(header(LocalDate(year: 2026, month: 10, day: 26)) == "昨天 10/26（一）")
+        #expect(header(LocalDate(year: 2026, month: 10, day: 25)) == "10/25（日）")
+        #expect(header(LocalDate(year: 2025, month: 12, day: 31)) == "2025/12/31（三）")
+    }
+
+    @Test("英文的日期文字")
+    func englishDates() {
+        let today = LocalDate(year: 2026, month: 10, day: 27)
+        #expect(DateText.dayHeader(today, today: today, language: .english) == "Today 10/27 (Tue)")
+        #expect(DateText.dayHeader(LocalDate(year: 2026, month: 10, day: 26), today: today, language: .english)
+            == "Yesterday 10/26 (Mon)")
+        #expect(DateText.dayHeader(LocalDate(year: 2025, month: 12, day: 31), today: today, language: .english)
+            == "2025/12/31 (Wed)")
+        #expect(DateText.shortDay(today, today: today, language: .english) == "Today")
+        #expect(YearMonth(year: 2026, month: 11).label(in: .english) == "Nov 2026")
+        #expect(YearMonth(year: 2026, month: 11).label(in: .traditionalChinese) == "2026 年 11 月")
+        #expect(TransactionCategory.food.label(in: .english) == "Food")
+        #expect(TransactionCategory.food.label(in: .traditionalChinese) == "食")
     }
 
     @Test("隔天：跨月、跨年、閏年")

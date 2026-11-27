@@ -161,6 +161,15 @@ MM_LIVE_URL=https://newsroom.codai8.com/ MM_LIVE_USER=<帳號> MM_LIVE_PASSWORD=
 - **名稱**：畫面上一律叫「固定收支」，程式和 API 裡是 `RecurringRule` / `recurring-rules`（重複交易規則）。
   建立規則時開始日不能早於今天：後端會把開始日到今天之間的每一期都補產生交易。
 - 在測試（import Testing）裡要寫 `MMCore.Tag`：Swift Testing 也有 `Tag`。
+- **中英文（Alex 2026-11-27）**：app 支援繁體中文和英文，其他語言的手機顯示英文（`developmentRegion = en`）。
+  - 畫面文字寫在 `co-money/Localizable.xcstrings`：key 是中文原文，`en` 和 `zh-Hant` 兩種都要填（key 不會自動當英文）。
+    新增或修改畫面文字時，要在這個檔案補上英文，不然英文畫面會直接顯示中文。
+  - SwiftUI 的 `Text("…")`、`Button("…")` 這類直接寫字面值的會自動翻譯；組成 `String` 的（變數、三元運算、陣列、
+    `parts.append`、通知內容、錯誤訊息）要寫 `String(localized: "…")`，不然不會翻譯。
+  - 權限說明在 `co-money/InfoPlist.xcstrings`。
+  - MMCore 沒有資源檔，給人看的文字用 `localized("中文", "English")`（`Language.swift`）；
+    函式接受 `language:` 參數讓測試固定語言。語音辨識的語系跟著 app 語言（`AppLanguage.speechLocale`）。
+  - 後端回來的文字（錯誤訊息、解析出的描述）是後端給的，app 不翻譯。
 - `JSONEncoder` 把 UUID 寫成大寫；後端不分大小寫，但比較 id 時用 `UUID` 比，不要比字串。
   網址裡用 `uuid.apiString`（小寫）。
 - 讀網址路徑用 `URLComponents(...).path`，`URL.path` 會去掉結尾的 `/`。

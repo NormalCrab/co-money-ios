@@ -7,9 +7,9 @@ enum EntryKind: String, Identifiable, Sendable, CaseIterable {
 
     var title: String {
         switch self {
-        case .form: "記一筆"
-        case .voice: "語音"
-        case .receipt: "拍收據"
+        case .form: String(localized: "記一筆")
+        case .voice: String(localized: "語音")
+        case .receipt: String(localized: "拍收據")
         }
     }
 
@@ -40,12 +40,12 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
     private nonisolated static let idPrefix = "reminder-"
 
     /// 每天的提醒：每三個小時問一次這段時間有沒有花費。
-    private nonisolated static let daily: [(hour: Int, body: String)] = [
-        (12, "早上到中午有花費嗎？有的話花 10 秒記一下。"),
-        (15, "中午到下午有花費嗎？有的話花 10 秒記一下。"),
-        (18, "下午到傍晚有花費嗎？有的話花 10 秒記一下。"),
-        (21, "晚上有花費嗎？有的話花 10 秒記一下。"),
-    ]
+    private nonisolated static var daily: [(hour: Int, body: String)] { [
+        (12, String(localized: "早上到中午有花費嗎？有的話花 10 秒記一下。")),
+        (15, String(localized: "中午到下午有花費嗎？有的話花 10 秒記一下。")),
+        (18, String(localized: "下午到傍晚有花費嗎？有的話花 10 秒記一下。")),
+        (21, String(localized: "晚上有花費嗎？有的話花 10 秒記一下。")),
+    ] }
 
     /// 測試模式：每小時的 0、10、20…50 分各一則，等於每 10 分鐘一次。
     private nonisolated static let testMinutes = Array(stride(from: 0, to: 60, by: 10))
@@ -94,7 +94,7 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         if testMode {
             center.removePendingNotificationRequests(withIdentifiers: Self.dailyIds)
             for (minute, id) in zip(Self.testMinutes, Self.testIds) {
-                add(id: id, body: "有花費的話花 10 秒記一下。", at: DateComponents(minute: minute))
+                add(id: id, body: String(localized: "有花費的話花 10 秒記一下。"), at: DateComponents(minute: minute))
             }
         } else {
             center.removePendingNotificationRequests(withIdentifiers: Self.testIds)
@@ -106,7 +106,7 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
 
     private func add(id: String, body: String, at time: DateComponents) {
         let content = UNMutableNotificationContent()
-        content.title = "有花費嗎？"
+        content.title = String(localized: "有花費嗎？")
         content.body = body
         content.sound = .default
         content.categoryIdentifier = Self.categoryId

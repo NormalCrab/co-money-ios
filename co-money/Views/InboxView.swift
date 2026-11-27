@@ -16,7 +16,7 @@ struct InboxView: View {
                 }
 
                 ForEach(model.readyJobs) { job in
-                    DraftReview(job: job, title: "待確認・\(job.source.label)・\(captured(job))")
+                    DraftReview(job: job, title: String(localized: "待確認・\(job.source.label)・\(captured(job))"))
                 }
 
                 if !model.failedJobs.isEmpty {
@@ -102,6 +102,6 @@ struct InboxView: View {
     private func captured(_ job: ParseJob) -> String {
         let timeZone = model.ledgers.first { $0.id == job.ledgerId }?.timeZone ?? model.timeZone
         let day = LocalDate(job.capturedAt, in: timeZone)
-        return "\(DateText.shortDay(day, today: model.today)) \(DateText.time(job.capturedAt, in: timeZone)) 記錄"
+        return String(localized: "\(DateText.shortDay(day, today: model.today)) \(DateText.time(job.capturedAt, in: timeZone)) 記錄")
     }
 }

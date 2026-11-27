@@ -83,7 +83,7 @@ struct VoiceEntryView: View {
                 .foregroundStyle(.secondary)
             Text("記到：\(model.selectedLedger?.name ?? "")").font(.subheadline)
 
-            Text(recorder.transcript.isEmpty ? "按住下面的按鈕說話，例如「晚餐牛肉麵 180」" : recorder.transcript)
+            Text(recorder.transcript.isEmpty ? String(localized: "按住下面的按鈕說話，例如「晚餐牛肉麵 180」") : recorder.transcript)
                 .font(.title3)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
@@ -208,7 +208,7 @@ struct VoiceEntryView: View {
                                   Date().timeIntervalSince(capturedAt) < Self.minimumDuration {
                             recorder.cancel()
                             discardRecording()
-                            hint = "按住按鈕說話，說完再放開。"
+                            hint = String(localized: "按住按鈕說話，說完再放開。")
                         } else {
                             recorder.stop()  // 等辨識完會自動送出
                         }
@@ -231,7 +231,7 @@ struct VoiceEntryView: View {
         let trimmed = recorder.transcript.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
             discardRecording()
-            hint = recorder.isOnDevice ? "沒有聽到內容，請再按住說一次。" : "沒有辨識出文字（線上辨識需要網路），請再說一次或改用打字。"
+            hint = recorder.isOnDevice ? String(localized: "沒有聽到內容，請再按住說一次。") : String(localized: "沒有辨識出文字（線上辨識需要網路），請再說一次或改用打字。")
             return
         }
         upload = ParseJobUpload(ledgerId: ledger.id, source: .voice, text: trimmed,

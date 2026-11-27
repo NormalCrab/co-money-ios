@@ -20,7 +20,9 @@ struct AuthSessionTests {
     func wrongPassword() async throws {
         let (client, _, store) = makeClient(tokens: nil) { _ in json(401, #"{"detail": "No active account"}"#) }
 
-        await #expect(throws: APIError.client(status: 401, message: "帳號或密碼錯誤", fieldErrors: [:])) {
+        // 訊息跟著 app 的語言（測試裡是跑測試那台電腦的語言）。
+        let message = AppLanguage.current == .traditionalChinese ? "帳號或密碼錯誤" : "Incorrect username or password"
+        await #expect(throws: APIError.client(status: 401, message: message, fieldErrors: [:])) {
             try await client.session.login(username: "alice", password: "wrong")
         }
         #expect(store.load() == nil)

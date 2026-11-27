@@ -113,7 +113,7 @@ struct QuickEntryView: View {
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     } else {
-                        Text("付款人是你自己。每期固定的帳可以在首頁的「固定收支」設定。")
+                        Text("付款人是你自己。每期固定的帳（例如房租）可以到「我」→「固定收支」設定。")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
