@@ -1,7 +1,7 @@
 import MMCore
 import SwiftUI
 
-/// 「我」：帳號、設定、提醒記帳、伺服器、登出。
+/// 「我」：帳號、設定、提醒記帳、登出。
 struct ProfileView: View {
     @Environment(AppModel.self) private var model
     @State private var confirmLogout = false
@@ -45,16 +45,6 @@ struct ProfileView: View {
                     }
                     ReminderSection(denied: $notificationsDenied)
                     Section {
-                        Picker("伺服器", selection: Binding(
-                            get: { model.server },
-                            set: { server in Task { await model.switchServer(to: server) } }
-                        )) {
-                            ForEach(Server.allCases) { Text($0.label).tag($0) }
-                        }
-                    } footer: {
-                        Text("兩邊的登入和待上傳資料分開保存。")
-                    }
-                    Section {
                         Button("登出", role: .destructive) { confirmLogout = true }
                     }
                 }
@@ -81,7 +71,6 @@ struct ProfileView: View {
 }
 
 /// 提醒記帳：每天 12、15、18、21 點，點通知直接打開「記一筆」，通知上的按鈕可以選記一筆、語音、拍收據。
-/// 「測試：每 10 分鐘提醒」只影響這支手機，試完關掉就回到每天四次。
 /// 預設打開，登入後第一次同步時詢問通知權限（AppModel.refreshReminders）；不想要的人在這裡關掉。
 private struct ReminderSection: View {
     @Environment(AppModel.self) private var model
@@ -95,8 +84,6 @@ private struct ReminderSection: View {
                                          set: { on in Task { await setEnabled(on) } }))
             if model.remindersEnabled && !denied {
                 LabeledContent("下一次提醒", value: next.map(Self.describe) ?? "還沒排好")
-                Toggle("測試：每 10 分鐘提醒", isOn: Binding(get: { model.remindersTestMode },
-                                                     set: { on in Task { await setTestMode(on) } }))
             }
             if denied {
                 Text("通知權限被關掉了，收不到提醒。").font(.footnote).foregroundStyle(Palette.warning)
@@ -123,11 +110,6 @@ private struct ReminderSection: View {
         }
         denied = false
         await model.setRemindersEnabled(on)
-        await loadNext()
-    }
-
-    private func setTestMode(_ on: Bool) async {
-        await model.setRemindersTestMode(on)
         await loadNext()
     }
 

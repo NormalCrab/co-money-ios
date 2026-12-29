@@ -15,7 +15,9 @@ struct BudgetsView: View {
                 List {
                     Section {
                         ForEach(model.monthTags) { tag in
-                            NavigationLink { TagDetailView(tag: tag) } label: { BudgetRow(tag: tag) }
+                            NavigationLink { TagDetailView(tag: tag) } label: {
+                                BudgetRow(tag: tag, scheduled: model.scheduledAmount(for: tag))
+                            }
                         }
                         if model.monthTags.isEmpty {
                             Text("這個月沒有預算，按右上角的「＋」新增。").foregroundStyle(.secondary)
@@ -56,6 +58,7 @@ struct BudgetsView: View {
 
 struct BudgetRow: View {
     let tag: Tag
+    var scheduled: Money = .zero
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -72,19 +75,54 @@ struct BudgetRow: View {
                 Text(period).font(.caption).foregroundStyle(.secondary)
             }
             if let budget = tag.budgetAmount {
-                BudgetBar(tag: tag)
+                BudgetBar(tag: tag, scheduled: scheduled)
+                let spentOver = tag.spent.value - budget.value
+                let projectedOver = tag.spent.value + scheduled.value - budget.value
                 HStack {
                     Text("花了 \(tag.spent.display) / \(budget.display)")
                         .font(.subheadline.monospacedDigit())
                     Spacer()
-                    if let remaining = tag.remaining {
-                        Text(remaining.value >= 0 ? "還剩 \(remaining.display)" : "超支 \(Money(-remaining.value).display)")
-                            .font(.subheadline)
+                    if spentOver > 0 {
+                        Text("超支 \(Money(spentOver).display)")
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(Palette.warning)
+                    } else if let remaining = tag.remaining {
+                        Text("還剩 \(remaining.display)")
+                            .font(.subheadline.monospacedDigit())
                             .foregroundStyle((tag.progress ?? 0) >= 0.9 ? Palette.warning : Palette.income)
                     }
                 }
+                if scheduled.value > 0 {
+                    HStack(spacing: 6) {
+                        Circle()
+                            .fill(projectedOver > 0 ? Palette.accent.opacity(0.45) : Palette.teal.opacity(0.45))
+                            .frame(width: 6, height: 6)
+                        Text("預約 \(scheduled.display)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        if projectedOver > 0 {
+                            Text(spentOver > 0
+                                 ? "預計共超 \(Money(projectedOver).display)"
+                                 : "預計超支 \(Money(projectedOver).display)")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(Palette.warning)
+                        } else {
+                            Text("預計剩餘 \(Money(-projectedOver).display)")
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
             } else {
-                Text("花了 \(tag.spent.display)").font(.subheadline.monospacedDigit())
+                HStack {
+                    Text("花了 \(tag.spent.display)").font(.subheadline.monospacedDigit())
+                    if scheduled.value > 0 {
+                        Text("· 預約 \(scheduled.display)")
+                            .font(.caption.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                    }
+                }
             }
         }
         .padding(.vertical, 4)

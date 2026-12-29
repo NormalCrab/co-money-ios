@@ -30,7 +30,6 @@ enum EntryKind: String, Identifiable, Sendable, CaseIterable {
 /// 不管今天記過沒有都會提醒，app 開著時也照樣跳出（Alex 2026-11-10）。
 ///
 /// 點通知打開「記一筆」；長按（或往下拉）通知會出現「記一筆」「語音」「拍收據」三個按鈕，點了直接打開那個畫面。
-/// 測試模式（只影響這支手機）改成每 10 分鐘一則，方便試通知。
 ///
 /// 用重複的通知，排一次就一直有效，app 很久沒打開也照樣提醒。
 /// delegate 的方法由系統在背景執行緒呼叫，所以標成 nonisolated，再切回主執行緒（CLAUDE.md 的 Swift 6 執行緒檢查）。
@@ -47,11 +46,9 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         (21, String(localized: "晚上有花費嗎？有的話花 10 秒記一下。")),
     ] }
 
-    /// 測試模式：每小時的 0、10、20…50 分各一則，等於每 10 分鐘一次。
-    private nonisolated static let testMinutes = Array(stride(from: 0, to: 60, by: 10))
-
     private nonisolated static var dailyIds: [String] { daily.map { "\(idPrefix)\($0.hour)" } }
-    private nonisolated static var testIds: [String] { testMinutes.map { "\(idPrefix)test-\($0)" } }
+    /// 舊版測試模式留下的排程 id，確保升級後會清乾淨。
+    private nonisolated static let legacyTestIds = stride(from: 0, to: 60, by: 10).map { "\(idPrefix)test-\($0)" }
 
     /// 使用者點了提醒：本身是「記一筆」，或通知上的其中一個按鈕。
     var onEntry: ((EntryKind) -> Void)?
@@ -85,22 +82,15 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         get async { await center.notificationSettings().authorizationStatus == .notDetermined }
     }
 
-    /// 排好提醒：平常是每天四個時間，測試模式是每 10 分鐘。同一個 id 會蓋掉舊的，另一種模式的會取消。
+    /// 排好每天四個時間的提醒。同一個 id 會蓋掉舊的。
     /// 時間不帶時區：出國時在當地的同一個時間提醒。
     ///
     /// 排和取消都不等系統回應（沒有 await）：呼叫端判斷完就馬上送出，中間不會被另一次呼叫插隊。
     /// 以前先 await 查目前排了哪些再刪，兩次呼叫交錯時，晚到的刪除會把剛排好的提醒刪掉。
-    func schedule(testMode: Bool) {
-        if testMode {
-            center.removePendingNotificationRequests(withIdentifiers: Self.dailyIds)
-            for (minute, id) in zip(Self.testMinutes, Self.testIds) {
-                add(id: id, body: String(localized: "有花費的話花 10 秒記一下。"), at: DateComponents(minute: minute))
-            }
-        } else {
-            center.removePendingNotificationRequests(withIdentifiers: Self.testIds)
-            for (reminder, id) in zip(Self.daily, Self.dailyIds) {
-                add(id: id, body: reminder.body, at: DateComponents(hour: reminder.hour, minute: 0))
-            }
+    func schedule() {
+        center.removePendingNotificationRequests(withIdentifiers: Self.legacyTestIds)
+        for (reminder, id) in zip(Self.daily, Self.dailyIds) {
+            add(id: id, body: reminder.body, at: DateComponents(hour: reminder.hour, minute: 0))
         }
     }
 
@@ -115,7 +105,7 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
     }
 
     func cancelAll() {
-        center.removePendingNotificationRequests(withIdentifiers: Self.dailyIds + Self.testIds)
+        center.removePendingNotificationRequests(withIdentifiers: Self.dailyIds + Self.legacyTestIds)
     }
 
     /// 下一次提醒的時間；沒有排好提醒時是 nil。「我」頁面顯示，讓人確認提醒真的排好了。

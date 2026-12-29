@@ -1,3 +1,4 @@
+import AVFoundation
 import MMCore
 import PhotosUI
 import SwiftUI
@@ -11,6 +12,7 @@ struct ReceiptEntryView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var showCamera = false
+    @State private var cameraDenied = false
     @State private var pickerItem: PhotosPickerItem?
     @State private var image: UIImage?
     @State private var scan: ReceiptScanner.Result?
@@ -51,7 +53,7 @@ struct ReceiptEntryView: View {
                 }
             }
             .onAppear {
-                if UIImagePickerController.isSourceTypeAvailable(.camera) { showCamera = true }
+                openCameraIfAuthorized()
             }
         }
     }
@@ -60,12 +62,22 @@ struct ReceiptEntryView: View {
         VStack(spacing: 16) {
             Spacer()
             Button {
-                showCamera = true
+                openCameraIfAuthorized()
             } label: {
                 Label("拍照", systemImage: "camera").frame(maxWidth: .infinity, minHeight: 50)
             }
             .buttonStyle(.borderedProminent)
             .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
+            if cameraDenied {
+                Text("需要相機權限才能拍收據，請到「設定」開啟，或改從相簿選。")
+                    .font(.footnote)
+                    .foregroundStyle(Palette.warning)
+                    .multilineTextAlignment(.center)
+                Button("開啟設定") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                .font(.footnote)
+            }
             PhotosPicker(selection: $pickerItem, matching: .images) {
                 Label("從相簿選", systemImage: "photo").frame(maxWidth: .infinity, minHeight: 50)
             }
@@ -121,11 +133,30 @@ struct ReceiptEntryView: View {
                         pickerItem = nil  // 不清掉的話，再選同一張相簿照片不會觸發
                         scan = nil
                         text = ""
-                        showCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
+                        openCameraIfAuthorized()
                     }
                     .frame(maxWidth: .infinity)
                 }
             }
+        }
+    }
+
+    private func openCameraIfAuthorized() {
+        guard UIImagePickerController.isSourceTypeAvailable(.camera) else { return }
+        switch AVCaptureDevice.authorizationStatus(for: .video) {
+        case .authorized:
+            cameraDenied = false
+            showCamera = true
+        case .notDetermined:
+            Task {
+                let granted = await AVCaptureDevice.requestAccess(for: .video)
+                cameraDenied = !granted
+                if granted { showCamera = true }
+            }
+        case .denied, .restricted:
+            cameraDenied = true
+        @unknown default:
+            cameraDenied = true
         }
     }
 

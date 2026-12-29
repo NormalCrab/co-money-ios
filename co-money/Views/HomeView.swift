@@ -128,6 +128,7 @@ struct HomeView: View {
             }
             // 點一個預算看掛在上面的交易。
             ForEach(model.monthBudgets.prefix(3)) { tag in
+                let scheduled = model.scheduledAmount(for: tag)
                 NavigationLink { TagDetailView(tag: tag) } label: {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack(spacing: 6) {
@@ -136,11 +137,16 @@ struct HomeView: View {
                             Spacer()
                             Text("\(tag.spent.display) / \(tag.budgetAmount?.display ?? "")")
                                 .font(.subheadline.monospacedDigit())
-                                .foregroundStyle(.secondary)
+                                .foregroundStyle(tag.budgetAmount.map { tag.spent.value > $0.value } == true ? Palette.warning : .secondary)
                             Image(systemName: "chevron.right").font(.caption2.weight(.semibold))
                                 .foregroundStyle(.tertiary)
                         }
-                        BudgetBar(tag: tag)
+                        BudgetBar(tag: tag, scheduled: scheduled)
+                        if let note = budgetNote(for: tag, scheduled: scheduled) {
+                            Text(note.text)
+                                .font(.caption.monospacedDigit())
+                                .foregroundStyle(note.warning ? Palette.warning : .secondary)
+                        }
                     }
                     .contentShape(Rectangle())
                 }
@@ -148,6 +154,25 @@ struct HomeView: View {
             }
         }
         .card()
+    }
+
+    private func budgetNote(for tag: Tag, scheduled: Money) -> (text: String, warning: Bool)? {
+        guard let budget = tag.budgetAmount else { return nil }
+        let spentOver = tag.spent.value - budget.value
+        let projectedOver = tag.spent.value + scheduled.value - budget.value
+        if spentOver > 0, scheduled.value > 0 {
+            return (String(localized: "已超支 \(Money(spentOver).display) · 預約 \(scheduled.display)"), true)
+        }
+        if spentOver > 0 {
+            return (String(localized: "超支 \(Money(spentOver).display)"), true)
+        }
+        if scheduled.value > 0, projectedOver > 0 {
+            return (String(localized: "預約 \(scheduled.display) · 預計超支 \(Money(projectedOver).display)"), true)
+        }
+        if scheduled.value > 0 {
+            return (String(localized: "預約 \(scheduled.display) · 預計剩餘 \(Money(-projectedOver).display)"), false)
+        }
+        return nil
     }
 
     private var recentCard: some View {

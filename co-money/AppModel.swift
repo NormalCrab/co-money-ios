@@ -2,40 +2,16 @@ import Foundation
 import MMCore
 import SwiftUI
 
-/// 連哪一台後端。Debug 預設 staging，Release 預設正式環境；「我」頁面可以切換。
-enum Server: String, CaseIterable, Identifiable {
-    case staging
-    case production
-
-    var id: String { rawValue }
-
-    var url: URL {
-        switch self {
-        case .staging: URL(string: "https://newsroom.codai8.com/")!
-        case .production: URL(string: "https://codai8.com/")!
-        }
-    }
-
-    var label: String { self == .staging ? String(localized: "測試（staging）") : String(localized: "正式") }
-
-    static var saved: Server {
-        if let raw = UserDefaults.standard.string(forKey: "server"), let server = Server(rawValue: raw) {
-            return server
-        }
-        #if DEBUG
-        return .staging
-        #else
-        return .production
-        #endif
-    }
-}
-
 /// 整個 app 的狀態。畫面只讀這裡的資料、呼叫這裡的方法。
 ///
 /// 資料的來源：先顯示快取（離線也看得到），連得上就更新（ios-design §4）。
 @MainActor
 @Observable
 final class AppModel {
+    private static let baseURL = URL(string: "https://codai8.com/")!
+    /// 沿用既有的 Keychain / 資料夾 / UserDefaults 命名，更新後不影響已登入的使用者。
+    private static let storageNamespace = "production"
+
     enum Phase: Equatable {
         case starting
         case loggedOut
@@ -45,7 +21,6 @@ final class AppModel {
     // MARK: 狀態
 
     private(set) var phase: Phase = .starting
-    private(set) var server: Server
     private(set) var userId: Int?
     private(set) var username = ""
 
@@ -91,8 +66,6 @@ final class AppModel {
     /// 提醒記帳打開了沒（存在這台手機上，預設打開，不想要的人自己到「我」關掉；Alex 2026-11-10）。
     /// 改用 `setRemindersEnabled`。
     private(set) var remindersEnabled = UserDefaults.standard.object(forKey: AppModel.remindersKey) as? Bool ?? true
-    /// 測試用：提醒改成每 10 分鐘一次（只影響這支手機，預設關閉）。改用 `setRemindersTestMode`。
-    private(set) var remindersTestMode = UserDefaults.standard.bool(forKey: AppModel.remindersTestKey)
     /// 使用者點了提醒通知（本身或上面的按鈕）：首頁看到就打開對應的記帳畫面，然後清掉。
     var pendingEntry: EntryKind?
 
@@ -104,30 +77,21 @@ final class AppModel {
     @ObservationIgnored let attachments: URL
 
     init() {
-        let server = Server.saved
-        self.server = server
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         attachments = support.appendingPathComponent("attachments", isDirectory: true)
         try? FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
-        let services = Self.makeServices(server: server, support: support, attachments: attachments)
-        api = services.api
-        outbox = services.outbox
-        cache = services.cache
+        let transport = URLSessionTransport()
+        let session = AuthSession(baseURL: Self.baseURL, transport: transport,
+                                  store: KeychainTokenStore(service: "mm.\(Self.storageNamespace)"))
+        let api = APIClient(baseURL: Self.baseURL, transport: transport, session: session)
+        let folder = support.appendingPathComponent(Self.storageNamespace, isDirectory: true)
+        self.api = api
+        outbox = Outbox(store: FileOutboxStore(url: folder.appendingPathComponent("outbox.json")),
+                        sender: APIOutboxSender(client: api, attachments: attachments),
+                        attachments: attachments)
+        cache = JSONCache(directory: folder.appendingPathComponent("cache", isDirectory: true))
         selectedLedgerId = UserDefaults.standard.string(forKey: "selectedLedger").flatMap(UUID.init(uuidString:))
         reminders.onEntry = { [weak self] kind in self?.pendingEntry = kind }
-    }
-
-    private static func makeServices(server: Server, support: URL, attachments: URL)
-        -> (api: APIClient, outbox: Outbox, cache: JSONCache) {
-        let transport = URLSessionTransport()
-        let session = AuthSession(baseURL: server.url, transport: transport,
-                                  store: KeychainTokenStore(service: "mm.\(server.rawValue)"))
-        let api = APIClient(baseURL: server.url, transport: transport, session: session)
-        let folder = support.appendingPathComponent(server.rawValue, isDirectory: true)
-        let outbox = Outbox(store: FileOutboxStore(url: folder.appendingPathComponent("outbox.json")),
-                            sender: APIOutboxSender(client: api, attachments: attachments),
-                            attachments: attachments)
-        return (api, outbox, JSONCache(directory: folder.appendingPathComponent("cache", isDirectory: true)))
     }
 
     // MARK: 衍生資料
@@ -157,6 +121,12 @@ final class AppModel {
 
     /// 首頁的預算卡：選定月份內、有預算金額的 tag。
     var monthBudgets: [Tag] { monthTags.filter { $0.budgetAmount != nil } }
+
+    /// 這個預算在期限內還有多少「預約花費」（尚未執行的固定收支）。
+    func scheduledAmount(for tag: Tag) -> Money {
+        guard let rules = recurringRules else { return .zero }
+        return rules.scheduledAmount(for: tag, today: today, rate: exchangeRate(for:))
+    }
 
     func overlapsMonth(_ tag: Tag) -> Bool {
         let first = LocalDate(year: month.year, month: month.month, day: 1)
@@ -238,8 +208,8 @@ final class AppModel {
         phase = .loggedOut
     }
 
-    private var usernameKey: String { "username.\(server.rawValue)" }
-    private var lastUserKey: String { "lastUser.\(server.rawValue)" }
+    private var usernameKey: String { "username.\(Self.storageNamespace)" }
+    private var lastUserKey: String { "lastUser.\(Self.storageNamespace)" }
 
     func login(username: String, password: String) async throws {
         try await api.session.login(username: username, password: password)
@@ -273,7 +243,7 @@ final class AppModel {
         phase = .loggedOut
     }
 
-    /// 清掉畫面上所有從後端讀來的資料（換帳號、登出、換伺服器時）。
+    /// 清掉畫面上所有從後端讀來的資料（換帳號、登出時）。
     private func clearData() {
         ledgers = []
         transactions = []
@@ -287,24 +257,6 @@ final class AppModel {
         outboxItems = []
         updatedAt = nil
         loadError = nil
-    }
-
-    func switchServer(to server: Server) async {
-        guard server != self.server else { return }
-        // 等正在跑的同步結束，免得它把舊伺服器的資料寫進新的狀態。
-        await syncTask?.value
-        UserDefaults.standard.set(server.rawValue, forKey: "server")
-        self.server = server
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        let services = Self.makeServices(server: server, support: support, attachments: attachments)
-        api = services.api
-        outbox = services.outbox
-        cache = services.cache
-        clearData()
-        userId = nil
-        needsRelogin = false
-        phase = .starting
-        await loadSession()
     }
 
     // MARK: 同步
@@ -531,7 +483,6 @@ final class AppModel {
     // MARK: 提醒記帳
 
     fileprivate static let remindersKey = "reminder.enabled"
-    fileprivate static let remindersTestKey = "reminder.testEvery10Minutes"
 
     func setRemindersEnabled(_ on: Bool) async {
         remindersEnabled = on
@@ -539,13 +490,7 @@ final class AppModel {
         await refreshReminders()
     }
 
-    func setRemindersTestMode(_ on: Bool) async {
-        remindersTestMode = on
-        UserDefaults.standard.set(on, forKey: Self.remindersTestKey)
-        await refreshReminders()
-    }
-
-    /// 排好每天 12、15、18、21 點的提醒（測試模式是每 10 分鐘）。關閉、沒登入、或通知權限被關掉時，全部取消。
+    /// 排好每天 12、15、18、21 點的提醒。關閉、沒登入、或通知權限被關掉時，全部取消。
     func refreshReminders() async {
         // 預設打開：登入後第一次同步時詢問通知權限。只在 app 在前景時問，系統的詢問才看得到。
         if phase == .ready, remindersEnabled, UIApplication.shared.applicationState == .active,
@@ -555,7 +500,7 @@ final class AppModel {
         let denied = await reminders.isDenied
         // 等完權限才看狀態，排或取消都馬上送出（不再 await），免得先判斷的呼叫比後判斷的晚執行。
         if phase == .ready, remindersEnabled, !denied {
-            reminders.schedule(testMode: remindersTestMode)
+            reminders.schedule()
         } else {
             reminders.cancelAll()
         }

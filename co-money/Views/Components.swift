@@ -117,22 +117,65 @@ struct OfflineBanner: View {
     }
 }
 
-/// 預算進度條。超過 90% 變紅。
+/// 預算進度條：支援「已花費（實心）」、「預約花費（淺色）」與「超出預算（橘紅 + 基準線）」。
+///
+/// - 顏色：青綠 = 預算內，橘紅 = 超出預算。
+/// - 實心 / 淺色：實心 = 已花，淺色 = 預約。
 struct BudgetBar: View {
     let tag: Tag
+    var scheduled: Money = .zero
+    var height: CGFloat = 8
 
     var body: some View {
-        let progress = min(tag.progress ?? 0, 1)
+        let budget = max(0, tag.budgetAmount?.value ?? 0)
+        let spent = max(0, tag.spent.value)
+        let planned = max(0, scheduled.value)
+        let total = spent + planned
+        let scale = max(budget, total)
+
         GeometryReader { geometry in
+            let width = geometry.size.width
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.divider)
-                Capsule().fill(color).frame(width: geometry.size.width * progress)
+                if budget > 0, scale > 0 {
+                    let spentIn = ratio(min(spent, budget), of: scale)
+                    let plannedIn = ratio(min(planned, max(0, budget - spent)), of: scale)
+                    let spentOver = ratio(max(0, spent - budget), of: scale)
+                    let plannedOver = ratio(max(0, total - max(spent, budget)), of: scale)
+
+                    HStack(spacing: 0) {
+                        if spentIn > 0 {
+                            Rectangle().fill(Palette.teal).frame(width: width * spentIn)
+                        }
+                        if plannedIn > 0 {
+                            Rectangle().fill(Palette.teal.opacity(0.35)).frame(width: width * plannedIn)
+                        }
+                        if spentOver > 0 {
+                            Rectangle().fill(Palette.accent).frame(width: width * spentOver)
+                        }
+                        if plannedOver > 0 {
+                            Rectangle().fill(Palette.accent.opacity(0.35)).frame(width: width * plannedOver)
+                        }
+                    }
+                    .clipShape(Capsule())
+
+                    if total > budget {
+                        let markerX = width * ratio(budget, of: scale)
+                        RoundedRectangle(cornerRadius: 1)
+                            .fill(Color.primary.opacity(0.55))
+                            .frame(width: 2, height: height + 4)
+                            .offset(x: max(0, min(width - 2, markerX - 1)))
+                    }
+                }
             }
         }
-        .frame(height: 6)
+        .frame(height: height)
     }
 
-    private var color: Color { (tag.progress ?? 0) >= 0.9 ? Palette.accent : Palette.teal }
+    private func ratio(_ value: Decimal, of total: Decimal) -> CGFloat {
+        guard total > 0, value > 0 else { return 0 }
+        return CGFloat(NSDecimalNumber(decimal: value / total).doubleValue)
+    }
 }
 
 /// 常用的幣別。帳本沒設定某個幣別的匯率時，後端會拒絕外幣交易。

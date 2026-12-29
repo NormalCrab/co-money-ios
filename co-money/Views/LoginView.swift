@@ -42,21 +42,8 @@ struct LoginView: View {
                     }
                     .disabled(username.isEmpty || password.isEmpty || isSubmitting)
                 }
-                if !isRelogin {
-                    // 切到沒登入過的伺服器後只剩這個畫面，要能在這裡切回去（A8）。
-                    Section {
-                        Picker("伺服器", selection: Binding(
-                            get: { model.server },
-                            set: { server in Task { await model.switchServer(to: server) } }
-                        )) {
-                            ForEach(Server.allCases) { Text($0.label).tag($0) }
-                        }
-                    } footer: {
-                        Text("兩邊的登入和待上傳資料分開保存。")
-                    }
-                }
                 Section {
-                    Text("還沒有帳號的話，請先到網頁版註冊。")
+                    Text("目前採邀請制開放。有邀請碼的話，請先到網頁版註冊帳號。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

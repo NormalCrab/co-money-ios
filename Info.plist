@@ -11,5 +11,8 @@
 	<array>
 		<string>fetch</string>
 	</array>
+	<!-- 深色模式配色還沒調整，先鎖定淺色模式避免文字對比度不足。 -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 </dict>
 </plist>

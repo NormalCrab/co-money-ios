@@ -20,10 +20,17 @@ struct TagDetailView: View {
     @State private var offlineNotice = false
 
     private var current: Tag { model.tags.first { $0.id == tag.id } ?? tag }
+    private var scheduled: Money { model.scheduledAmount(for: current) }
 
     var body: some View {
         List {
-            Section { BudgetRow(tag: current) }
+            Section {
+                if let budget = current.budgetAmount {
+                    budgetSummary(budget: budget)
+                } else {
+                    BudgetRow(tag: current, scheduled: scheduled)
+                }
+            }
 
             Section {
                 if let transactions {
@@ -77,6 +84,65 @@ struct TagDetailView: View {
         .onChange(of: model.tags) { _, tags in
             if !tags.contains(where: { $0.id == tag.id }) { dismiss() }
         }
+    }
+
+    private func budgetSummary(budget: Money) -> some View {
+        let spentOver = current.spent.value - budget.value
+        let projectedOver = current.spent.value + scheduled.value - budget.value
+        let thirdLabel: String
+        let thirdValue: Money
+        let thirdColor: Color
+        if spentOver > 0 {
+            thirdLabel = scheduled.value > 0 ? String(localized: "預計共超") : String(localized: "超支")
+            thirdValue = Money(projectedOver)
+            thirdColor = Palette.warning
+        } else if projectedOver > 0 {
+            thirdLabel = String(localized: "預計超支")
+            thirdValue = Money(projectedOver)
+            thirdColor = Palette.warning
+        } else {
+            thirdLabel = scheduled.value > 0 ? String(localized: "預計剩餘") : String(localized: "還剩")
+            thirdValue = Money(-projectedOver)
+            thirdColor = Palette.income
+        }
+        let range = DateText.period(start: current.periodStart, end: current.periodEnd)
+
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("預算 \(budget.display)")
+                    .font(.subheadline.weight(.medium).monospacedDigit())
+                Spacer()
+                if let range {
+                    Text(range).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            BudgetBar(tag: current, scheduled: scheduled, height: 10)
+            HStack(spacing: 12) {
+                metric(dot: spentOver > 0 ? Palette.accent : Palette.teal,
+                       label: String(localized: "已花費"), value: current.spent.display,
+                       valueColor: spentOver > 0 ? Palette.warning : .primary)
+                metric(dot: projectedOver > 0 ? Palette.accent.opacity(0.45) : Palette.teal.opacity(0.45),
+                       label: String(localized: "預約花費"), value: scheduled.display,
+                       valueColor: .primary)
+                metric(dot: thirdColor, label: thirdLabel, value: thirdValue.display, valueColor: thirdColor)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+
+    private func metric(dot: Color, label: String, value: String, valueColor: Color) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 4) {
+                Circle().fill(dot).frame(width: 6, height: 6)
+                Text(label).font(.caption).foregroundStyle(.secondary)
+            }
+            Text(value)
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(valueColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func load() async {

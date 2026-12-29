@@ -94,6 +94,25 @@ extension Array where Element == RecurringRule {
             YearMonth(year: rule.nextRunDate.year, month: rule.nextRunDate.month) == month && rule.nextRunDate >= today
         }
     }
+
+    /// 某個預算（tag）期限內的預約淨花費：掛著該 tag、啟用中、下次執行日在今天（含）以後且落在 tag 期限內的固定收支。
+    /// 外幣規則透過 `rate` 換算成帳本幣別；沒有匯率就略過。
+    public func scheduledAmount(for tag: Tag, today: LocalDate, rate: (String) -> Money? = { _ in nil }) -> Money {
+        guard tag.isEnded != true else { return .zero }
+        let total = upcoming().reduce(Money.zero) { sum, rule in
+            guard rule.tags.contains(tag.id), rule.nextRunDate >= today, tag.covers(rule.nextRunDate) else { return sum }
+            let amount: Money
+            if let base = rule.amount {
+                amount = base
+            } else if let original = rule.originalAmount, let currency = rule.originalCurrency, let r = rate(currency) {
+                amount = Money(original.value * r.value)
+            } else {
+                return sum
+            }
+            return rule.transactionType == .income ? Money(sum.value - amount.value) : sum + amount
+        }
+        return total.value > 0 ? total : .zero
+    }
 }
 
 /// 新增 / 修改 tag（一次性 tag；週期 tag 由 `TagRule` 產生）。
