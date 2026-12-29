@@ -47,6 +47,8 @@ final class AppModel {
     private(set) var exchangeRates: [ExchangeRate] = []
     /// 目前帳本的固定收支（重複交易規則，N8），首頁卡片用。存進快取；nil 是還沒讀過（不顯示卡片）。
     private(set) var recurringRules: [RecurringRule]?
+    /// 條款與第三方 AI 解析同意狀態（存在快取，離線時也知道是否已同意）。
+    private(set) var consent: AccountConsent?
     /// 選定月份的交易。
     private(set) var transactions: [MMCore.Transaction] = []
     private(set) var parseJobs: [ParseJob] = []
@@ -62,6 +64,7 @@ final class AppModel {
 
     let connectivity = Connectivity()
     let reminders = ReminderCenter()
+    let diagnostics = RequestDiagnostics()
 
     /// 提醒記帳打開了沒（存在這台手機上，預設打開，不想要的人自己到「我」關掉；Alex 2026-11-10）。
     /// 改用 `setRemindersEnabled`。
@@ -80,10 +83,13 @@ final class AppModel {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         attachments = support.appendingPathComponent("attachments", isDirectory: true)
         try? FileManager.default.createDirectory(at: attachments, withIntermediateDirectories: true)
+        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
         let transport = URLSessionTransport()
         let session = AuthSession(baseURL: Self.baseURL, transport: transport,
-                                  store: KeychainTokenStore(service: "mm.\(Self.storageNamespace)"))
-        let api = APIClient(baseURL: Self.baseURL, transport: transport, session: session)
+                                  store: KeychainTokenStore(service: "mm.\(Self.storageNamespace)"),
+                                  appVersion: appVersion, diagnostics: diagnostics)
+        let api = APIClient(baseURL: Self.baseURL, transport: transport, session: session,
+                            appVersion: appVersion, diagnostics: diagnostics)
         let folder = support.appendingPathComponent(Self.storageNamespace, isDirectory: true)
         self.api = api
         outbox = Outbox(store: FileOutboxStore(url: folder.appendingPathComponent("outbox.json")),
@@ -122,10 +128,9 @@ final class AppModel {
     /// 首頁的預算卡：選定月份內、有預算金額的 tag。
     var monthBudgets: [Tag] { monthTags.filter { $0.budgetAmount != nil } }
 
-    /// 這個預算在期限內還有多少「預約花費」（尚未執行的固定收支）。
+    /// 這個預算在期限內還有多少「預約花費」（由後端 Tag API 計算回傳）。
     func scheduledAmount(for tag: Tag) -> Money {
-        guard let rules = recurringRules else { return .zero }
-        return rules.scheduledAmount(for: tag, today: today, rate: exchangeRate(for:))
+        tag.scheduled
     }
 
     func overlapsMonth(_ tag: Tag) -> Bool {
@@ -253,6 +258,7 @@ final class AppModel {
         tags = []
         exchangeRates = []
         recurringRules = nil
+        consent = nil
         parseJobs = []
         outboxItems = []
         updatedAt = nil
@@ -309,6 +315,7 @@ final class AppModel {
                 setSelectedLedger(ledgers.first { $0.kind == .family }?.id ?? ledgers.first?.id)
             }
             parseJobs = try await api.parseJobs(status: [.done, .failed])
+            await refreshConsent()
             await refreshLedgerData()
         } catch {
             handle(error)
@@ -429,6 +436,9 @@ final class AppModel {
         }
         if let ledger = selectedLedger, let cached = cache.load([RecurringRule].self, key: recurringKey(ledger.id)) {
             recurringRules = cached.value
+        }
+        if let cached = cache.load(AccountConsent.self, key: "consent") {
+            consent = cached.value
         }
     }
 
@@ -592,6 +602,60 @@ final class AppModel {
     func newAttachmentURL(extension ext: String) -> (name: String, url: URL) {
         let name = "\(UUID().uuidString).\(ext)"
         return (name, attachments.appendingPathComponent(name))
+    }
+
+    // MARK: 帳號管理、匯出、回饋與同意
+
+    static let termsURL = URL(string: "https://codai8.com/terms/")!
+    static let privacyURL = URL(string: "https://codai8.com/privacy/")!
+
+    func refreshConsent() async {
+        guard let fetched = try? await api.accountConsent() else { return }
+        consent = fetched
+        cache.save(fetched, key: "consent")
+    }
+
+    func updateAIConsent(_ agreed: Bool) async throws {
+        let updated = try await api.updateAccountConsent(AccountConsentPatch(aiParsingConsent: agreed))
+        consent = updated
+        cache.save(updated, key: "consent")
+    }
+
+    /// 匯出個人資料 JSON 並存成暫存檔，供系統 Share Sheet 分享。
+    func exportAccountData() async throws -> URL {
+        let exported = try await api.exportAccountData()
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(exported.filename)
+        try exported.data.write(to: url, options: .atomic)
+        return url
+    }
+
+    /// 永久刪除帳號：成功後清除本機 token、快取、待上傳與提醒，並導回登入頁。
+    func deleteAccount(password: String) async throws {
+        try await api.deleteAccount(password: password)
+        reminders.cancelAll()
+        await api.session.clearLocalTokens()
+        for item in outboxItems {
+            await outbox.remove(item.id)
+        }
+        cache.clear()
+        clearData()
+        userId = nil
+        username = ""
+        needsRelogin = false
+        UserDefaults.standard.removeObject(forKey: lastUserKey)
+        UserDefaults.standard.removeObject(forKey: usernameKey)
+        phase = .loggedOut
+    }
+
+    /// 送出問題回報（自動附上最近一次錯誤的 X-Request-ID 與簡要錯誤 log）。
+    func submitFeedback(id: UUID, message: String) async throws -> FeedbackReport {
+        let input = FeedbackInput(
+            id: id,
+            message: message,
+            relatedRequestId: diagnostics.lastErrorRequestId,
+            logSnapshot: diagnostics.formattedLogSnapshot()
+        )
+        return try await api.submitFeedback(input).value
     }
 
     private func enqueue(_ operation: OutboxOperation) async {

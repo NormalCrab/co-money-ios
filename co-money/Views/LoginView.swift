@@ -46,6 +46,11 @@ struct LoginView: View {
                     Text("目前採邀請制開放。有邀請碼的話，請先到網頁版註冊帳號。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
+                    HStack(spacing: 16) {
+                        Link("服務條款", destination: AppModel.termsURL)
+                        Link("隱私權政策", destination: AppModel.privacyURL)
+                    }
+                    .font(.footnote)
                 }
             }
             .navigationTitle(isRelogin ? "重新登入" : "家庭記帳")

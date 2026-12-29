@@ -18,12 +18,17 @@ public enum Created<Value: Sendable>: Sendable {
 public struct APIClient: Sendable {
     public let baseURL: URL
     public let session: AuthSession
+    public let appVersion: String?
+    public let diagnostics: RequestDiagnostics
     private let transport: HTTPTransport
 
-    public init(baseURL: URL, transport: HTTPTransport, session: AuthSession) {
+    public init(baseURL: URL, transport: HTTPTransport, session: AuthSession,
+                appVersion: String? = nil, diagnostics: RequestDiagnostics = RequestDiagnostics()) {
         self.baseURL = baseURL
         self.transport = transport
         self.session = session
+        self.appVersion = appVersion
+        self.diagnostics = diagnostics
     }
 
     // MARK: 帳本與設定
@@ -77,7 +82,7 @@ public struct APIClient: Sendable {
     public func deleteTransaction(_ id: UUID) async throws {
         do {
             _ = try await send("DELETE", "api/v2/transactions/\(id.apiString)/")
-        } catch APIError.client(status: 404, _, _) {
+        } catch APIError.client(status: 404, _, _, _) {
             // 已經刪掉了（例如上次的回應沒收到），當作成功。
         }
     }
@@ -165,6 +170,7 @@ public struct APIClient: Sendable {
               body: Data? = nil, contentType: String? = nil) async throws -> HTTPResponse {
         var request = HTTPRequest(method: method, url: url(path, query: query), body: body)
         request.headers["Accept"] = "application/json"
+        if let appVersion, !appVersion.isEmpty { request.headers["X-App-Version"] = appVersion }
         if let contentType { request.headers["Content-Type"] = contentType }
 
         let token = await session.accessToken
@@ -175,8 +181,11 @@ public struct APIClient: Sendable {
             response = try await perform(request, token: renewed)
         }
         guard (200..<300).contains(response.status) else {
-            throw APIError.from(status: response.status, body: response.body)
+            let error = APIError.from(status: response.status, body: response.body)
+            diagnostics.recordResponse(method: method, path: path, response: response, error: error)
+            throw error
         }
+        diagnostics.recordResponse(method: method, path: path, response: response)
         return response
     }
 

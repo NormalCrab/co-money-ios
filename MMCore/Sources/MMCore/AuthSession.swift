@@ -36,12 +36,17 @@ public actor AuthSession {
     private let baseURL: URL
     private let transport: HTTPTransport
     private let store: TokenStore
+    private let appVersion: String?
+    private let diagnostics: RequestDiagnostics?
     private var refreshTask: Task<String, Error>?
 
-    public init(baseURL: URL, transport: HTTPTransport, store: TokenStore) {
+    public init(baseURL: URL, transport: HTTPTransport, store: TokenStore,
+                appVersion: String? = nil, diagnostics: RequestDiagnostics? = nil) {
         self.baseURL = baseURL
         self.transport = transport
         self.store = store
+        self.appVersion = appVersion
+        self.diagnostics = diagnostics
     }
 
     public var isLoggedIn: Bool { store.load() != nil }
@@ -66,12 +71,41 @@ public actor AuthSession {
         store.save(try decodeTokens(response.body))
     }
 
+    public func register(username: String, password: String, email: String? = nil, inviteCode: String? = nil,
+                         termsVersion: String? = nil, privacyVersion: String? = nil,
+                         aiParsingConsent: Bool? = nil) async throws {
+        var payload: [String: Any] = ["username": username, "password": password]
+        if let email, !email.isEmpty { payload["email"] = email }
+        if let inviteCode, !inviteCode.isEmpty { payload["invite_code"] = inviteCode }
+        if let termsVersion { payload["terms_version"] = termsVersion }
+        if let privacyVersion { payload["privacy_version"] = privacyVersion }
+        if let aiParsingConsent { payload["ai_parsing_consent"] = aiParsingConsent }
+        let body = try JSONSerialization.data(withJSONObject: payload)
+        let response = try await post("api/auth/register/", body: body)
+        guard (200..<300).contains(response.status) else {
+            let error = APIError.from(status: response.status, body: response.body)
+            diagnostics?.recordResponse(method: "POST", path: "api/auth/register/", response: response, error: error)
+            throw error
+        }
+        diagnostics?.recordResponse(method: "POST", path: "api/auth/register/", response: response)
+        if let tokens = try? decodeTokens(response.body) {
+            store.save(tokens)
+        }
+    }
+
     /// 登出：通知後端作廢 refresh token（失敗也沒關係），然後清掉手機上的 token。
     public func logout() async {
         if let tokens = store.load(),
            let body = try? JSONSerialization.data(withJSONObject: ["refresh": tokens.refresh]) {
             _ = try? await post("api/auth/logout/", body: body, access: tokens.access)
         }
+        refreshTask?.cancel()
+        refreshTask = nil
+        store.save(nil)
+    }
+
+    /// 清除本機 token（帳號永久刪除後呼叫，不再送 logout 請求）。
+    public func clearLocalTokens() {
         refreshTask?.cancel()
         refreshTask = nil
         store.save(nil)
@@ -121,9 +155,14 @@ public actor AuthSession {
 
     private func post(_ path: String, body: Data, access: String? = nil) async throws -> HTTPResponse {
         var headers = ["Content-Type": "application/json", "Accept": "application/json"]
+        if let appVersion, !appVersion.isEmpty { headers["X-App-Version"] = appVersion }
         if let access { headers["Authorization"] = "Bearer \(access)" }
-        return try await transport.send(HTTPRequest(
+        let response = try await transport.send(HTTPRequest(
             method: "POST", url: baseURL.appendingPathComponent(path), headers: headers, body: body))
+        if (200..<300).contains(response.status) {
+            diagnostics?.recordResponse(method: "POST", path: path, response: response)
+        }
+        return response
     }
 
     private func decodeTokens(_ body: Data, fallbackRefresh: String? = nil) throws -> AuthTokens {

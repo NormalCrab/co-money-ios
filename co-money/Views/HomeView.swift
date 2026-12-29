@@ -9,6 +9,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
 
     @State private var entry: EntryKind?
+    @State private var pendingConsentEntry: EntryKind?
     @State private var showInbox = false
     @State private var editing: MMCore.Transaction?
     @State private var offlineNotice = false
@@ -56,6 +57,11 @@ struct HomeView: View {
             .sheet(item: $editing) { transaction in
                 QuickEntryView(editing: transaction)
             }
+            .sheet(item: $pendingConsentEntry) { requested in
+                AIConsentSheet {
+                    entry = requested
+                }
+            }
             .alert("需要連線", isPresented: $offlineNotice) {
                 Button("好") {}
             } message: {
@@ -71,7 +77,16 @@ struct HomeView: View {
         guard let requested = model.pendingEntry else { return }
         model.pendingEntry = nil
         editing = nil
-        entry = requested
+        openEntry(requested)
+    }
+
+    /// 語音與拍收據會送往第三方 AI 解析，若尚未同意則先跳出同意說明視窗（Apple 5.1.2(i)）。
+    private func openEntry(_ kind: EntryKind) {
+        if kind != .form, model.consent?.aiParsingConsent != true {
+            pendingConsentEntry = kind
+        } else {
+            entry = kind
+        }
     }
 
     private var monthCard: some View {
@@ -108,7 +123,7 @@ struct HomeView: View {
     }
 
     private func entryButton(_ kind: EntryKind, primary: Bool) -> some View {
-        Button { entry = kind } label: {
+        Button { openEntry(kind) } label: {
             VStack(spacing: 6) {
                 Image(systemName: kind.symbol).font(.title3)
                 Text(kind.title).font(.footnote.weight(.medium))

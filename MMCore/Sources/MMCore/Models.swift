@@ -128,11 +128,13 @@ public struct Tag: Codable, Hashable, Sendable, Identifiable {
     /// 結束日早於帳本時區的今天（後端算）。舊的快取沒有這個欄位。
     public var isEnded: Bool?
     public var spent: Money
+    /// 期限內尚未執行的固定收支預約花費（後端算，舊快取預設 0）。
+    public var scheduled: Money
     public var remaining: Money?
 
     public init(id: UUID, name: String, budgetAmount: Money? = nil, periodStart: LocalDate? = nil,
                 periodEnd: LocalDate? = nil, isPeriodic: Bool = false, spent: Money = .zero,
-                remaining: Money? = nil) {
+                scheduled: Money = .zero, remaining: Money? = nil) {
         self.id = id
         self.name = name
         self.budgetAmount = budgetAmount
@@ -140,7 +142,28 @@ public struct Tag: Codable, Hashable, Sendable, Identifiable {
         self.periodEnd = periodEnd
         self.isPeriodic = isPeriodic
         self.spent = spent
+        self.scheduled = scheduled
         self.remaining = remaining
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case id, name, budgetAmount, periodStart, periodEnd, rule, ruleName, isPeriodic, isEnded, spent, scheduled, remaining
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(UUID.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        budgetAmount = try c.decodeIfPresent(Money.self, forKey: .budgetAmount)
+        periodStart = try c.decodeIfPresent(LocalDate.self, forKey: .periodStart)
+        periodEnd = try c.decodeIfPresent(LocalDate.self, forKey: .periodEnd)
+        rule = try c.decodeIfPresent(UUID.self, forKey: .rule)
+        ruleName = try c.decodeIfPresent(String.self, forKey: .ruleName)
+        isPeriodic = try c.decode(Bool.self, forKey: .isPeriodic)
+        isEnded = try c.decodeIfPresent(Bool.self, forKey: .isEnded)
+        spent = try c.decode(Money.self, forKey: .spent)
+        scheduled = try c.decodeIfPresent(Money.self, forKey: .scheduled) ?? .zero
+        remaining = try c.decodeIfPresent(Money.self, forKey: .remaining)
     }
 
     /// 花費佔預算的比例（0…∞）；沒有預算時是 nil。

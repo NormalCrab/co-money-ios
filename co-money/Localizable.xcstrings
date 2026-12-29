@@ -285,6 +285,38 @@
         }
       }
     },
+    "AI 解析同意": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI Parsing Consent"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 解析同意"
+          }
+        }
+      }
+    },
+    "AI 解析記帳": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI-Assisted Parsing"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "AI 解析記帳"
+          }
+        }
+      }
+    },
     "Tag": {
       "localizations": {
         "en": {
@@ -597,6 +629,22 @@
         }
       }
     },
+    "你隨時可以在「我 → AI 解析記帳」關閉此功能；不同意仍可正常使用手動「記一筆」。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can turn this off anytime in Profile → AI-Assisted Parsing. If you decline, you can still use manual entry."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "你隨時可以在「我 → AI 解析記帳」關閉此功能；不同意仍可正常使用手動「記一筆」。"
+          }
+        }
+      }
+    },
     "使用 Apple 的線上辨識": {
       "localizations": {
         "en": {
@@ -609,6 +657,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用 Apple 的線上辨識"
+          }
+        }
+      }
+    },
+    "使用第三方 AI 協助解析記帳": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Third-Party AI Parsing"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用第三方 AI 協助解析記帳"
           }
         }
       }
@@ -869,6 +933,22 @@
         }
       }
     },
+    "先不要": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Now"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先不要"
+          }
+        }
+      }
+    },
     "全部": {
       "localizations": {
         "en": {
@@ -897,6 +977,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部捨棄"
+          }
+        }
+      }
+    },
+    "再回報一則": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submit Another"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "再回報一則"
           }
         }
       }
@@ -1045,6 +1141,54 @@
         }
       }
     },
+    "刪除帳號": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delete Account"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除帳號"
+          }
+        }
+      }
+    },
+    "刪除帳號後，你的個人帳號、登入資料與個人帳本資料將會被永久刪除。如果你仍是含有其他成員的家庭帳本擁有者，請先轉移擁有權或移除其他成員。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deleting your account permanently removes your account, login credentials, and personal ledger data. If you still own a family ledger with other active members, transfer ownership or remove them first."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除帳號後，你的個人帳號、登入資料與個人帳本資料將會被永久刪除。如果你仍是含有其他成員的家庭帳本擁有者，請先轉移擁有權或移除其他成員。"
+          }
+        }
+      }
+    },
+    "刪除帳號需要連線。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An internet connection is required to delete your account."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "刪除帳號需要連線。"
+          }
+        }
+      }
+    },
     "刪除後無法復原。": {
       "localizations": {
         "en": {
@@ -1157,6 +1301,38 @@
         }
       }
     },
+    "匯出我的資料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export My Data"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出我的資料"
+          }
+        }
+      }
+    },
+    "匯出資料需要連線。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An internet connection is required to export your data."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯出資料需要連線。"
+          }
+        }
+      }
+    },
     "匯率": {
       "localizations": {
         "en": {
@@ -1237,6 +1413,22 @@
         }
       }
     },
+    "同意並繼續": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agree & Continue"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "同意並繼續"
+          }
+        }
+      }
+    },
     "名稱": {
       "localizations": {
         "en": {
@@ -1269,6 +1461,22 @@
         }
       }
     },
+    "問題或建議": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issue or Suggestion"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "問題或建議"
+          }
+        }
+      }
+    },
     "啟用": {
       "localizations": {
         "en": {
@@ -1281,6 +1489,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "啟用"
+          }
+        }
+      }
+    },
+    "啟用 AI 解析同意需要連線。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An internet connection is required to save your AI parsing preference."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "啟用 AI 解析同意需要連線。"
+          }
+        }
+      }
+    },
+    "回報問題": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Report an Issue"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回報問題"
           }
         }
       }
@@ -1521,6 +1761,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "已儲存"
+          }
+        }
+      }
+    },
+    "已收到你的回報，謝謝！": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanks! We received your report."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收到你的回報，謝謝！"
           }
         }
       }
@@ -1821,6 +2077,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "我"
+          }
+        }
+      }
+    },
+    "我們會盡快查看並持續改進。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We will review it soon and keep improving the app."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我們會盡快查看並持續改進。"
           }
         }
       }
@@ -2129,6 +2401,22 @@
         }
       }
     },
+    "支援與資料": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support & Data"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "支援與資料"
+          }
+        }
+      }
+    },
     "收入": {
       "localizations": {
         "en": {
@@ -2433,6 +2721,22 @@
         }
       }
     },
+    "會以 JSON 格式匯出你的完整個人資料，包含帳號資訊、帳本、交易明細、預算標籤、固定收支規則、邀請與回報紀錄。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exports your complete personal data as a JSON file, including account info, ledgers, transactions, budgets/tags, recurring rules, invitations, and feedback reports."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "會以 JSON 格式匯出你的完整個人資料，包含帳號資訊、帳本、交易明細、預算標籤、固定收支規則、邀請與回報紀錄。"
+          }
+        }
+      }
+    },
     "月份的界線和「今天」依帳本的時區計算。帳本裡有交易之後就不能改幣別。": {
       "localizations": {
         "en": {
@@ -2465,6 +2769,22 @@
         }
       }
     },
+    "服務條款": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of Service"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "服務條款"
+          }
+        }
+      }
+    },
     "期限": {
       "localizations": {
         "en": {
@@ -2493,6 +2813,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "本月花費"
+          }
+        }
+      }
+    },
+    "查看隱私權政策": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "View Privacy Policy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "查看隱私權政策"
           }
         }
       }
@@ -2669,6 +3005,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "每週日"
+          }
+        }
+      }
+    },
+    "永久刪除帳號": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permanently Delete Account"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久刪除帳號"
+          }
+        }
+      }
+    },
+    "永久刪除帳號與個人資料，無法復原。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Permanently delete your account and personal data. This cannot be undone."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "永久刪除帳號與個人資料，無法復原。"
           }
         }
       }
@@ -2881,6 +3249,22 @@
         }
       }
     },
+    "當你使用語音、文字或拍收據記帳時，辨識出的記帳文字會傳送至第三方 AI 服務（Anthropic Claude）進行解析，以自動整理品項、金額與分類。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When you use voice, text, or receipt entry, the recognized text is sent to a third-party AI service (Anthropic Claude) to extract items, amounts, and categories."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "當你使用語音、文字或拍收據記帳時，辨識出的記帳文字會傳送至第三方 AI 服務（Anthropic Claude）進行解析，以自動整理品項、金額與分類。"
+          }
+        }
+      }
+    },
     "登入": {
       "localizations": {
         "en": {
@@ -2977,6 +3361,22 @@
         }
       }
     },
+    "目前還有 %lld 筆未上傳的資料，刪除帳號時也會一併清除。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have %lld unsent items. They will also be cleared when deleting your account."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前還有 %lld 筆未上傳的資料，刪除帳號時也會一併清除。"
+          }
+        }
+      }
+    },
     "看不清楚，要重拍或手動輸入嗎？": {
       "localizations": {
         "en": {
@@ -2989,6 +3389,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "看不清楚，要重拍或手動輸入嗎？"
+          }
+        }
+      }
+    },
+    "確定要永久刪除帳號嗎？此動作無法復原。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Are you sure you want to permanently delete your account? This cannot be undone."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確定要永久刪除帳號嗎？此動作無法復原。"
           }
         }
       }
@@ -3393,6 +3809,22 @@
         }
       }
     },
+    "語言": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Language"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "語言"
+          }
+        }
+      }
+    },
     "語音": {
       "localizations": {
         "en": {
@@ -3473,6 +3905,38 @@
         }
       }
     },
+    "請描述你遇到的問題或建議…": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Describe the issue or suggestion…"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請描述你遇到的問題或建議…"
+          }
+        }
+      }
+    },
+    "請輸入目前密碼以確認": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter your current password to confirm"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請輸入目前密碼以確認"
+          }
+        }
+      }
+    },
     "讀不到這張照片": {
       "localizations": {
         "en": {
@@ -3533,6 +3997,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "超支 %@"
+          }
+        }
+      }
+    },
+    "身分驗證": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verification"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "身分驗證"
           }
         }
       }
@@ -3633,6 +4113,22 @@
         }
       }
     },
+    "返回": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回"
+          }
+        }
+      }
+    },
     "退出「%@」？": {
       "localizations": {
         "en": {
@@ -3681,6 +4177,38 @@
         }
       }
     },
+    "送出回報": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send Report"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送出回報"
+          }
+        }
+      }
+    },
+    "送出回報需要連線。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An internet connection is required to submit a report."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送出回報需要連線。"
+          }
+        }
+      }
+    },
     "送出後由後端分類與整理描述，好了會出現在「待處理」；沒有網路時會先存著。": {
       "localizations": {
         "en": {
@@ -3693,6 +4221,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "送出後由後端分類與整理描述，好了會出現在「待處理」；沒有網路時會先存著。"
+          }
+        }
+      }
+    },
+    "送出時會一併附上 App 版本資訊，不含你的記帳內容。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your app version will be included automatically. No expense data is attached."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送出時會一併附上 App 版本資訊，不含你的記帳內容。"
+          }
+        }
+      }
+    },
+    "送出時會自動附上最近一次錯誤的追蹤編號（%@）與簡要錯誤紀錄，協助我們排查問題。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your most recent error request ID (%@) and a brief error log will be attached automatically to help us investigate."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送出時會自動附上最近一次錯誤的追蹤編號（%@）與簡要錯誤紀錄，協助我們排查問題。"
           }
         }
       }
@@ -3725,6 +4285,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "送出邀請"
+          }
+        }
+      }
+    },
+    "這個動作無法復原": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This action cannot be undone"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個動作無法復原"
           }
         }
       }
@@ -4109,6 +4685,22 @@
         }
       }
     },
+    "開啟後，語音、文字與收據辨識文字會傳送至第三方 AI 服務（Anthropic Claude）協助解析記帳；關閉仍可手動記一筆。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When enabled, voice, text, and receipt text are sent to a third-party AI service (Anthropic Claude) to parse entries. You can still add entries manually when disabled."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟後，語音、文字與收據辨識文字會傳送至第三方 AI 服務（Anthropic Claude）協助解析記帳；關閉仍可手動記一筆。"
+          }
+        }
+      }
+    },
     "開啟設定": {
       "localizations": {
         "en": {
@@ -4169,6 +4761,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始日落在一期的中間時，那一整期都算。結束日可以先設在未來，例如只到年底。"
+          }
+        }
+      }
+    },
+    "隱私權政策": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy Policy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私權政策"
+          }
+        }
+      }
+    },
+    "隱私與 AI 解析": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy & AI Parsing"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隱私與 AI 解析"
           }
         }
       }

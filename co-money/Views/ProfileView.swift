@@ -7,6 +7,8 @@ struct ProfileView: View {
     @State private var confirmLogout = false
     @State private var invitationCount = 0
     @State private var notificationsDenied = false
+    @State private var consentError: String?
+    @State private var updatingConsent = false
 
     var body: some View {
         NavigationStack {
@@ -42,10 +44,70 @@ struct ProfileView: View {
                             }
                         }
                         NavigationLink("固定收支") { RecurringRulesView() }
+                        Button {
+                            if let url = URL(string: UIApplication.openSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        } label: {
+                            HStack {
+                                Text("語言").foregroundStyle(.primary)
+                                Spacer()
+                                Text(AppLanguage.current == .traditionalChinese ? "繁體中文" : "English")
+                                    .foregroundStyle(.secondary)
+                                Image(systemName: "arrow.up.forward")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
                     }
                     ReminderSection(denied: $notificationsDenied)
                     Section {
+                        Toggle("AI 解析記帳", isOn: Binding(
+                            get: { model.consent?.aiParsingConsent ?? false },
+                            set: { on in setAIConsent(on) }
+                        ))
+                        .disabled(updatingConsent || model.isOffline)
+                        if let consentError {
+                            Text(consentError).font(.footnote).foregroundStyle(Palette.warning)
+                        }
+                    } header: {
+                        Text("隱私與 AI 解析")
+                    } footer: {
+                        Text("開啟後，語音、文字與收據辨識文字會傳送至第三方 AI 服務（Anthropic Claude）協助解析記帳；關閉仍可手動記一筆。")
+                    }
+                    Section("支援與資料") {
+                        NavigationLink("回報問題") { FeedbackView() }
+                        NavigationLink("匯出我的資料") { ExportDataView() }
+                        Link(destination: AppModel.termsURL) {
+                            HStack {
+                                Text("服務條款").foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "arrow.up.forward")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                        Link(destination: AppModel.privacyURL) {
+                            HStack {
+                                Text("隱私權政策").foregroundStyle(.primary)
+                                Spacer()
+                                Image(systemName: "arrow.up.forward")
+                                    .font(.caption.weight(.semibold))
+                                    .foregroundStyle(.tertiary)
+                            }
+                        }
+                    }
+                    Section {
                         Button("登出", role: .destructive) { confirmLogout = true }
+                    }
+                    Section {
+                        NavigationLink {
+                            DeleteAccountView()
+                        } label: {
+                            Text("刪除帳號").foregroundStyle(Palette.warning)
+                        }
+                    } footer: {
+                        Text("永久刪除帳號與個人資料，無法復原。")
                     }
                 }
             }
@@ -55,9 +117,25 @@ struct ProfileView: View {
                 let isDenied = await model.reminders.isDenied
                 notificationsDenied = model.remindersEnabled && isDenied
                 invitationCount = (try? await model.api.myInvitations().count) ?? 0
+                await model.refreshConsent()
             }
             .confirmationDialog(logoutMessage, isPresented: $confirmLogout, titleVisibility: .visible) {
                 Button("登出", role: .destructive) { Task { await model.logout() } }
+            }
+        }
+    }
+
+    private func setAIConsent(_ on: Bool) {
+        updatingConsent = true
+        consentError = nil
+        Task {
+            defer { updatingConsent = false }
+            do {
+                try await model.updateAIConsent(on)
+            } catch let apiError as APIError {
+                consentError = apiError.message
+            } catch {
+                consentError = error.localizedDescription
             }
         }
     }

@@ -277,14 +277,14 @@ public actor Outbox {
             return .retry(String(describing: error))
         }
         switch (error, operation) {
-        case (.client(let status, _, _), .discardParseJob) where status == 404 || status == 409:
+        case (.client(let status, _, _, _), .discardParseJob) where status == 404 || status == 409:
             // 工作已經被刪掉，或已經確認過了：捨棄這件事不用再做。
             return .done
-        case (.client(409, _, _), .createTransaction), (.client(409, _, _), .createParseJob):
+        case (.client(409, _, _, _), .createTransaction), (.client(409, _, _, _), .createParseJob):
             return .needsAttention(localized("這筆資料的編號和別人的重複，請捨棄後重新記一次",
                                              "This entry's ID conflicts with another one. Discard it and record it again."))
-        case (.client(_, let message, _), _):
-            return .needsAttention(message)
+        case (.client, _):
+            return .needsAttention(error.message)
         case (.decoding, _):
             // 後端已經收下了（2xx），只是回應讀不懂。送出這件事算成功。
             return .done
