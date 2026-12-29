@@ -103,18 +103,39 @@ public struct Ledger: Codable, Hashable, Sendable, Identifiable {
         switch language {
         case .english:
             switch name {
-            case "私人帳本", "個人帳本": "Personal"
-            case "家庭開銷": "Family Expenses"
-            case "家庭帳本": "Family"
-            default: name
+            case "私人帳本", "個人帳本": return "Personal"
+            case "家庭開銷": return "Family Expenses"
+            case "家庭帳本": return "Family"
+            default: break
             }
+            for (suffix, enSuffix) in [
+                ("的私人帳本", "'s Personal"),
+                ("的個人帳本", "'s Personal"),
+                ("的家庭開銷", "'s Family Expenses"),
+                ("的家庭帳本", "'s Family"),
+            ] where name.hasSuffix(suffix) {
+                let owner = name.dropLast(suffix.count).trimmingCharacters(in: .whitespaces)
+                if !owner.isEmpty { return "\(owner)\(enSuffix)" }
+            }
+            return name
         case .traditionalChinese:
             switch name {
-            case "Personal", "Personal Ledger": "私人帳本"
-            case "Family Expenses": "家庭開銷"
-            case "Family", "Family Ledger": "家庭帳本"
-            default: name
+            case "Personal", "Personal Ledger": return "私人帳本"
+            case "Family Expenses": return "家庭開銷"
+            case "Family", "Family Ledger": return "家庭帳本"
+            default: break
             }
+            for (suffix, zhSuffix) in [
+                ("'s Personal Ledger", "的私人帳本"),
+                ("'s Personal", "的私人帳本"),
+                ("'s Family Expenses", "的家庭開銷"),
+                ("'s Family Ledger", "的家庭帳本"),
+                ("'s Family", "的家庭帳本"),
+            ] where name.hasSuffix(suffix) {
+                let owner = name.dropLast(suffix.count).trimmingCharacters(in: .whitespaces)
+                if !owner.isEmpty { return "\(owner)\(zhSuffix)" }
+            }
+            return name
         }
     }
 }
