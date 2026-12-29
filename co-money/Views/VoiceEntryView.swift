@@ -81,7 +81,7 @@ struct VoiceEntryView: View {
             Text(recorder.isOnDevice ? "在手機上辨識・不需要網路" : "使用 Apple 的線上辨識")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            Text("記到：\(model.selectedLedger?.name ?? "")").font(.subheadline)
+            Text("記到：\(model.selectedLedger?.displayName ?? "")").font(.subheadline)
 
             Text(recorder.transcript.isEmpty ? String(localized: "按住下面的按鈕說話，例如「晚餐牛肉麵 180」") : recorder.transcript)
                 .font(.title3)
@@ -146,7 +146,7 @@ struct VoiceEntryView: View {
             } header: {
                 Text("用一句話描述，可以一次寫好幾筆")
             } footer: {
-                Text("也可以貼上銀行簡訊或分帳訊息。記到：\(model.selectedLedger?.name ?? "")")
+                Text("也可以貼上銀行簡訊或分帳訊息。記到：\(model.selectedLedger?.displayName ?? "")")
             }
             Section {
                 Button { typing = false } label: {

@@ -38,7 +38,7 @@ struct LedgersView: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             HStack {
-                                Text(ledger.name)
+                                Text(ledger.displayName)
                                 if ledger.id == model.selectedLedger?.id {
                                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.accent)
                                 }
@@ -172,7 +172,7 @@ struct LedgerDetailView: View {
     private func content(_ ledger: Ledger) -> some View {
         Form {
             Section {
-                LabeledContent("名稱", value: ledger.name)
+                LabeledContent("名稱", value: ledger.displayName)
                 if let description = ledger.description, !description.isEmpty {
                     LabeledContent("說明", value: description)
                 }
@@ -204,13 +204,13 @@ struct LedgerDetailView: View {
             }
             FormStatus(error: error, needsConnection: model.isOffline)
         }
-        .navigationTitle(ledger.name)
+        .navigationTitle(ledger.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $editing) { LedgerEditor(editing: ledger) }
-        .confirmationDialog("退出「\(ledger.name)」？", isPresented: $confirmLeave, titleVisibility: .visible) {
+        .confirmationDialog("退出「\(ledger.displayName)」？", isPresented: $confirmLeave, titleVisibility: .visible) {
             Button("退出帳本", role: .destructive) { Task { await leave(ledger) } }
         }
-        .confirmationDialog("刪除「\(ledger.name)」？帳本裡所有交易都會一起刪除，無法復原。",
+        .confirmationDialog("刪除「\(ledger.displayName)」？帳本裡所有交易都會一起刪除，無法復原。",
                             isPresented: $confirmDelete, titleVisibility: .visible) {
             Button("刪除帳本和所有交易", role: .destructive) { Task { await delete(ledger) } }
         }
@@ -410,7 +410,7 @@ struct InvitationsView: View {
         List {
             ForEach(invitations) { invitation in
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("\(invitation.inviter.username) 邀請你加入「\(invitation.ledger.name)」")
+                    Text("\(invitation.inviter.username) 邀請你加入「\(invitation.ledger.displayName)」")
                     HStack {
                         Button("接受") { Task { await accept(invitation) } }.buttonStyle(.borderedProminent)
                         Button("拒絕", role: .destructive) { Task { await decline(invitation) } }
@@ -511,7 +511,7 @@ struct ExchangeRatesView: View {
             if saved { Section { Text("已儲存").font(.footnote).foregroundStyle(.secondary) } }
             FormStatus(error: error, needsConnection: model.isOffline)
         }
-        .navigationTitle("匯率・\(ledger.name)")
+        .navigationTitle("匯率・\(ledger.displayName)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if dismissOnSave {

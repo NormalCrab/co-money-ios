@@ -7,6 +7,7 @@ enum Palette {
     static let accentSoft = Color(hex: 0xFFECE7)
     static let accentText = Color(hex: 0xAA1E02)
     static let teal = Color(hex: 0x1EA0B4)
+    static let scheduled = Color(hex: 0xF59E0B)
     static let income = Color(hex: 0x00606D)
     static let warning = Color(hex: 0xC22908)
     static let divider = Color(hex: 0xF0EBE5)
@@ -117,10 +118,10 @@ struct OfflineBanner: View {
     }
 }
 
-/// 預算進度條：支援「已花費（實心）」、「預約花費（淺色）」與「超出預算（橘紅 + 基準線）」。
+/// 預算進度條：支援「已花費」、「預約花費」與「超出預算（基準線）」。
 ///
-/// - 顏色：青綠 = 預算內，橘紅 = 超出預算。
-/// - 實心 / 淺色：實心 = 已花，淺色 = 預約。
+/// - 預算內：已花 = 青綠、預約 = 淺青綠。
+/// - 超出預算：已超支 = 橘紅、預約超支 = 琥珀黃（每個非零區段保留最小寬度，避免金額懸殊時看不到）。
 struct BudgetBar: View {
     let tag: Tag
     var scheduled: Money = .zero
@@ -138,31 +139,41 @@ struct BudgetBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Palette.divider)
                 if budget > 0, scale > 0 {
-                    let spentIn = ratio(min(spent, budget), of: scale)
-                    let plannedIn = ratio(min(planned, max(0, budget - spent)), of: scale)
-                    let spentOver = ratio(max(0, spent - budget), of: scale)
-                    let plannedOver = ratio(max(0, total - max(spent, budget)), of: scale)
+                    let widths = segmentWidths(
+                        ratios: [
+                            ratio(min(spent, budget), of: scale),
+                            ratio(min(planned, max(0, budget - spent)), of: scale),
+                            ratio(max(0, spent - budget), of: scale),
+                            ratio(max(0, total - max(spent, budget)), of: scale),
+                        ],
+                        totalWidth: width,
+                        minSegment: 8
+                    )
+                    let spentInW = widths[0]
+                    let plannedInW = widths[1]
+                    let spentOverW = widths[2]
+                    let plannedOverW = widths[3]
 
                     HStack(spacing: 0) {
-                        if spentIn > 0 {
-                            Rectangle().fill(Palette.teal).frame(width: width * spentIn)
+                        if spentInW > 0 {
+                            Rectangle().fill(Palette.teal).frame(width: spentInW)
                         }
-                        if plannedIn > 0 {
-                            Rectangle().fill(Palette.teal.opacity(0.35)).frame(width: width * plannedIn)
+                        if plannedInW > 0 {
+                            Rectangle().fill(Palette.teal.opacity(0.45)).frame(width: plannedInW)
                         }
-                        if spentOver > 0 {
-                            Rectangle().fill(Palette.accent).frame(width: width * spentOver)
+                        if spentOverW > 0 {
+                            Rectangle().fill(Palette.accent).frame(width: spentOverW)
                         }
-                        if plannedOver > 0 {
-                            Rectangle().fill(Palette.accent.opacity(0.35)).frame(width: width * plannedOver)
+                        if plannedOverW > 0 {
+                            Rectangle().fill(Palette.scheduled).frame(width: plannedOverW)
                         }
                     }
                     .clipShape(Capsule())
 
                     if total > budget {
-                        let markerX = width * ratio(budget, of: scale)
+                        let markerX = spentInW + plannedInW
                         RoundedRectangle(cornerRadius: 1)
-                            .fill(Color.primary.opacity(0.55))
+                            .fill(Color.primary.opacity(0.6))
                             .frame(width: 2, height: height + 4)
                             .offset(x: max(0, min(width - 2, markerX - 1)))
                     }
@@ -175,6 +186,31 @@ struct BudgetBar: View {
     private func ratio(_ value: Decimal, of total: Decimal) -> CGFloat {
         guard total > 0, value > 0 else { return 0 }
         return CGFloat(NSDecimalNumber(decimal: value / total).doubleValue)
+    }
+
+    /// 計算各區段寬度：任何非零區段至少保留 `minSegment` pt，多出的寬度從較寬的區段依比例扣除。
+    private func segmentWidths(ratios: [CGFloat], totalWidth: CGFloat, minSegment: CGFloat) -> [CGFloat] {
+        var widths = ratios.map { $0 * totalWidth }
+        let nonZeroIndices = widths.indices.filter { widths[$0] > 0 }
+        guard !nonZeroIndices.isEmpty else { return widths }
+        let minW = min(minSegment, totalWidth / CGFloat(nonZeroIndices.count))
+
+        var deficit: CGFloat = 0
+        for i in nonZeroIndices where widths[i] < minW {
+            deficit += minW - widths[i]
+            widths[i] = minW
+        }
+        if deficit > 0 {
+            let reducible = nonZeroIndices.filter { widths[$0] > minW }
+            let available = reducible.reduce(CGFloat(0)) { $0 + (widths[$1] - minW) }
+            if available > 0 {
+                for i in reducible {
+                    let share = (widths[i] - minW) / available
+                    widths[i] -= min(widths[i] - minW, deficit * share)
+                }
+            }
+        }
+        return widths
     }
 }
 
@@ -226,7 +262,7 @@ struct LedgerMenu: View {
             menu
         } else {
             // 只有一個帳本時不用切換，只顯示名稱。
-            Text(model.selectedLedger?.name ?? String(localized: "帳本")).font(.headline)
+            Text(model.selectedLedger?.displayName ?? String(localized: "帳本")).font(.headline)
         }
     }
 
@@ -237,15 +273,15 @@ struct LedgerMenu: View {
                     Task { await model.selectLedger(ledger.id) }
                 } label: {
                     if ledger.id == model.selectedLedger?.id {
-                        Label(ledger.name, systemImage: "checkmark")
+                        Label(ledger.displayName, systemImage: "checkmark")
                     } else {
-                        Text(ledger.name)
+                        Text(ledger.displayName)
                     }
                 }
             }
         } label: {
             HStack(spacing: 4) {
-                Text(model.selectedLedger?.name ?? String(localized: "帳本")).font(.headline)
+                Text(model.selectedLedger?.displayName ?? String(localized: "帳本")).font(.headline)
                 Image(systemName: "chevron.down").font(.caption)
             }
             .foregroundStyle(.primary)

@@ -17,7 +17,7 @@ struct ProfileView: View {
                 Form {
                     Section("帳號") {
                         LabeledContent("使用者", value: model.username)
-                        LabeledContent("目前帳本", value: model.selectedLedger?.name ?? "—")
+                        LabeledContent("目前帳本", value: model.selectedLedger?.displayName ?? "—")
                     }
                     Section("設定") {
                         // 出國時常用，放在最上面，不用從「帳本」一層層點進去。
@@ -25,7 +25,7 @@ struct ProfileView: View {
                             NavigationLink {
                                 ExchangeRatesView(ledger: ledger)
                             } label: {
-                                LabeledContent("匯率", value: ledger.name)
+                                LabeledContent("匯率", value: ledger.displayName)
                             }
                         }
                         NavigationLink("帳本") { LedgersView() }

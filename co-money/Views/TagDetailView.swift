@@ -121,7 +121,7 @@ struct TagDetailView: View {
                 metric(dot: spentOver > 0 ? Palette.accent : Palette.teal,
                        label: String(localized: "已花費"), value: current.spent.display,
                        valueColor: spentOver > 0 ? Palette.warning : .primary)
-                metric(dot: projectedOver > 0 ? Palette.accent.opacity(0.45) : Palette.teal.opacity(0.45),
+                metric(dot: projectedOver > 0 ? Palette.scheduled : Palette.teal.opacity(0.45),
                        label: String(localized: "預約花費"), value: scheduled.display,
                        valueColor: .primary)
                 metric(dot: thirdColor, label: thirdLabel, value: thirdValue.display, valueColor: thirdColor)

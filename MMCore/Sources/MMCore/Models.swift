@@ -93,6 +93,30 @@ public struct Ledger: Codable, Hashable, Sendable, Identifiable {
     }
 
     public var currency: String { baseCurrency ?? "TWD" }
+
+    /// 顯示用名稱：若是系統預設名稱則依目前語言顯示中／英文，自訂名稱維持原樣。
+    public var displayName: String {
+        Self.localizedDisplayName(name)
+    }
+
+    public static func localizedDisplayName(_ name: String, language: AppLanguage = .current) -> String {
+        switch language {
+        case .english:
+            switch name {
+            case "私人帳本", "個人帳本": "Personal"
+            case "家庭開銷": "Family Expenses"
+            case "家庭帳本": "Family"
+            default: name
+            }
+        case .traditionalChinese:
+            switch name {
+            case "Personal", "Personal Ledger": "私人帳本"
+            case "Family Expenses": "家庭開銷"
+            case "Family", "Family Ledger": "家庭帳本"
+            default: name
+            }
+        }
+    }
 }
 
 public struct LedgerLite: Codable, Hashable, Sendable, Identifiable {
@@ -101,6 +125,10 @@ public struct LedgerLite: Codable, Hashable, Sendable, Identifiable {
     public var kind: LedgerKind?
     public var baseCurrency: String?
     public var timezone: String?
+
+    public var displayName: String {
+        Ledger.localizedDisplayName(name)
+    }
 }
 
 public struct TagLite: Codable, Hashable, Sendable, Identifiable {

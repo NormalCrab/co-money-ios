@@ -95,7 +95,7 @@ struct BudgetRow: View {
                 if scheduled.value > 0 {
                     HStack(spacing: 6) {
                         Circle()
-                            .fill(projectedOver > 0 ? Palette.accent.opacity(0.45) : Palette.teal.opacity(0.45))
+                            .fill(projectedOver > 0 ? Palette.scheduled : Palette.teal.opacity(0.45))
                             .frame(width: 6, height: 6)
                         Text("預約 \(scheduled.display)")
                             .font(.caption.monospacedDigit())
