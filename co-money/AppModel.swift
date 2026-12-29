@@ -1,6 +1,7 @@
 import Foundation
 import MMCore
 import SwiftUI
+import UserNotifications
 
 /// 整個 app 的狀態。畫面只讀這裡的資料、呼叫這裡的方法。
 ///
@@ -69,6 +70,12 @@ final class AppModel {
     /// 提醒記帳打開了沒（存在這台手機上，預設打開，不想要的人自己到「我」關掉；Alex 2026-11-10）。
     /// 改用 `setRemindersEnabled`。
     private(set) var remindersEnabled = UserDefaults.standard.object(forKey: AppModel.remindersKey) as? Bool ?? true
+    /// 目前系統的通知權限狀態（用來決定是否顯示首頁引導卡或記完第一筆後的軟詢問）。
+    private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
+    /// 使用者已關閉首頁／第一筆的通知引導（不再重複打擾）。
+    private(set) var reminderPromptDismissed = UserDefaults.standard.bool(forKey: AppModel.reminderPromptDismissedKey)
+    /// 剛記完一筆帳且尚未問過通知權限：關掉記帳 sheet 後在首頁跳出軟詢問視窗。
+    var pendingReminderPrompt = false
     /// 使用者點了提醒通知（本身或上面的按鈕）：首頁看到就打開對應的記帳畫面，然後清掉。
     var pendingEntry: EntryKind?
 
@@ -493,6 +500,13 @@ final class AppModel {
     // MARK: 提醒記帳
 
     fileprivate static let remindersKey = "reminder.enabled"
+    fileprivate static let reminderPromptDismissedKey = "reminder.promptDismissed"
+
+    /// 首頁是否顯示通知引導卡（尚未允許或先前拒絕，且使用者沒按過關閉）。
+    var shouldShowReminderBanner: Bool {
+        guard phase == .ready, remindersEnabled, !reminderPromptDismissed else { return false }
+        return notificationStatus == .notDetermined || notificationStatus == .denied
+    }
 
     func setRemindersEnabled(_ on: Bool) async {
         remindersEnabled = on
@@ -500,19 +514,34 @@ final class AppModel {
         await refreshReminders()
     }
 
-    /// 排好每天 12、15、18、21 點的提醒。關閉、沒登入、或通知權限被關掉時，全部取消。
+    /// 使用者在引導卡或軟詢問中點「開啟提醒」時，才真正呼叫系統權限視窗。
+    func requestReminderPermission() async {
+        _ = await reminders.requestAuthorization()
+        await refreshReminders()
+    }
+
+    /// 使用者點「先不要 / 不用了」：記住選擇，不再主動打擾（不消耗 iOS 系統彈窗）。
+    func dismissReminderPrompt() {
+        reminderPromptDismissed = true
+        pendingReminderPrompt = false
+        UserDefaults.standard.set(true, forKey: Self.reminderPromptDismissedKey)
+    }
+
+    /// 排好每天 12、15、18、21 點的提醒。不在登入時自動彈系統權限視窗，改由引導卡或記完第一筆後再問。
     func refreshReminders() async {
-        // 預設打開：登入後第一次同步時詢問通知權限。只在 app 在前景時問，系統的詢問才看得到。
-        if phase == .ready, remindersEnabled, UIApplication.shared.applicationState == .active,
-           await reminders.isNotDetermined {
-            _ = await reminders.requestAuthorization()
-        }
-        let denied = await reminders.isDenied
-        // 等完權限才看狀態，排或取消都馬上送出（不再 await），免得先判斷的呼叫比後判斷的晚執行。
-        if phase == .ready, remindersEnabled, !denied {
+        let status = await reminders.authorizationStatus
+        notificationStatus = status
+        if phase == .ready, remindersEnabled, status == .authorized {
             reminders.schedule()
         } else {
             reminders.cancelAll()
+        }
+    }
+
+    /// 記完一筆帳後檢查：還沒問過通知權限、也沒關過引導時，回到首頁跳軟詢問。
+    private func noteEntryRecorded() {
+        if remindersEnabled, !reminderPromptDismissed, notificationStatus == .notDetermined {
+            pendingReminderPrompt = true
         }
     }
 
@@ -521,6 +550,7 @@ final class AppModel {
     /// 記一筆。先存進待上傳，再試著送出；沒網路也不會失敗（§0 原則 2）。
     func add(_ input: TransactionInput) async {
         await enqueue(.createTransaction(input))
+        noteEntryRecorded()
     }
 
     /// 送出解析工作，然後在畫面上等最多 30 秒（§2.2）。
@@ -528,6 +558,7 @@ final class AppModel {
     /// - Returns: 解析好（或失敗）的工作；沒網路或等不到時是 nil，結果之後會出現在「待處理」。
     func submitParse(_ upload: ParseJobUpload) async -> ParseJob? {
         await enqueue(.createParseJob(upload))
+        noteEntryRecorded()
         guard !outboxItems.contains(where: { $0.operation == .createParseJob(upload) }) else {
             return nil  // 還沒送出去
         }

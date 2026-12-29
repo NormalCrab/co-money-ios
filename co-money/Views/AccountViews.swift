@@ -374,3 +374,62 @@ struct AIConsentSheet: View {
         }
     }
 }
+
+/// 記完第一筆帳後的通知權限軟詢問（Pre-permission），避免冷啟動直彈被拒絕。
+struct ReminderPromptSheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 16) {
+                Image(systemName: "bell.badge.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(Palette.accent)
+                    .padding(.top, 8)
+
+                Text("怕忘記記帳嗎？")
+                    .font(.title3.bold())
+
+                Text("開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定——絕不發送任何廣告。")
+                    .font(.body)
+                    .foregroundStyle(.secondary)
+
+                Text("之後隨時可以在「我 → 提醒」調整或關閉。")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+
+                Spacer()
+
+                Button {
+                    Task {
+                        await model.requestReminderPermission()
+                        dismiss()
+                    }
+                } label: {
+                    Text("開啟記帳提醒")
+                        .bold()
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+                .buttonStyle(.borderedProminent)
+
+                Button("先不要") {
+                    model.dismissReminderPrompt()
+                    dismiss()
+                }
+                .frame(maxWidth: .infinity, minHeight: 36)
+            }
+            .padding(24)
+            .navigationTitle("記帳提醒")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("關閉") {
+                        model.dismissReminderPrompt()
+                        dismiss()
+                    }
+                }
+            }
+        }
+    }
+}

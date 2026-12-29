@@ -73,13 +73,17 @@ final class ReminderCenter: NSObject, UNUserNotificationCenterDelegate {
         (try? await center.requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    var authorizationStatus: UNAuthorizationStatus {
+        get async { await center.notificationSettings().authorizationStatus }
+    }
+
     var isDenied: Bool {
-        get async { await center.notificationSettings().authorizationStatus == .denied }
+        get async { await authorizationStatus == .denied }
     }
 
     /// 還沒問過通知權限。
     var isNotDetermined: Bool {
-        get async { await center.notificationSettings().authorizationStatus == .notDetermined }
+        get async { await authorizationStatus == .notDetermined }
     }
 
     /// 排好每天四個時間的提醒。同一個 id 會蓋掉舊的。

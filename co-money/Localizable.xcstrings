@@ -473,6 +473,22 @@
         }
       }
     },
+    "不用了": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No Thanks"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "不用了"
+          }
+        }
+      }
+    },
     "中午到下午有花費嗎？有的話花 10 秒記一下。": {
       "localizations": {
         "en": {
@@ -485,6 +501,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "中午到下午有花費嗎？有的話花 10 秒記一下。"
+          }
+        }
+      }
+    },
+    "之後隨時可以在「我 → 提醒」調整或關閉。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can turn this off anytime in Profile → Reminders."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "之後隨時可以在「我 → 提醒」調整或關閉。"
           }
         }
       }
@@ -2045,6 +2077,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "從這筆的下一期開始，這筆不會被重複記。"
+          }
+        }
+      }
+    },
+    "怕忘記記帳嗎？": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t miss an expense?"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "怕忘記記帳嗎？"
           }
         }
       }
@@ -3649,6 +3697,22 @@
         }
       }
     },
+    "記帳提醒": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "記帳提醒"
+          }
+        }
+      }
+    },
     "設定": {
       "localizations": {
         "en": {
@@ -4589,6 +4653,22 @@
         }
       }
     },
+    "還沒開啟通知權限": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications Are Off"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還沒開啟通知權限"
+          }
+        }
+      }
+    },
     "重拍": {
       "localizations": {
         "en": {
@@ -4685,6 +4765,22 @@
         }
       }
     },
+    "長按通知就能直接語音或拍收據，10 秒記完——絕不發送廣告。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-press a reminder to log by voice or receipt in 10 seconds — never any ads."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "長按通知就能直接語音或拍收據，10 秒記完——絕不發送廣告。"
+          }
+        }
+      }
+    },
     "開啟後，語音、文字與收據辨識文字會傳送至第三方 AI 服務（Anthropic Claude）協助解析記帳；關閉仍可手動記一筆。": {
       "localizations": {
         "en": {
@@ -4697,6 +4793,70 @@
           "stringUnit": {
             "state": "translated",
             "value": "開啟後，語音、文字與收據辨識文字會傳送至第三方 AI 服務（Anthropic Claude）協助解析記帳；關閉仍可手動記一筆。"
+          }
+        }
+      }
+    },
+    "開啟提醒": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟提醒"
+          }
+        }
+      }
+    },
+    "開啟每日記帳提醒": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Daily Reminders"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟每日記帳提醒"
+          }
+        }
+      }
+    },
+    "開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定——絕不發送任何廣告。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on daily reminders. Long-press a notification to log by voice or snap a receipt in 10 seconds — never any ads."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定——絕不發送任何廣告。"
+          }
+        }
+      }
+    },
+    "開啟記帳提醒": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable Reminders"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟記帳提醒"
           }
         }
       }
@@ -4761,6 +4921,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "開始日落在一期的中間時，那一整期都算。結束日可以先設在未來，例如只到年底。"
+          }
+        }
+      }
+    },
+    "關閉": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "關閉"
           }
         }
       }
