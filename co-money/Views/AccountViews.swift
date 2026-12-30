@@ -391,7 +391,7 @@ struct ReminderPromptSheet: View {
                 Text("怕忘記記帳嗎？")
                     .font(.title3.bold())
 
-                Text("開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定——絕不發送任何廣告。")
+                Text("開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定。")
                     .font(.body)
                     .foregroundStyle(.secondary)
 

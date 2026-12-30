@@ -5069,18 +5069,18 @@
         }
       }
     },
-    "長按通知就能直接語音或拍收據，10 秒記完——絕不發送廣告。": {
+    "長按通知就能直接語音或拍收據，10 秒記完。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Long-press a reminder to log by voice or receipt in 10 seconds — never any ads."
+            "value": "Long-press a reminder to log by voice or receipt in 10 seconds."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "長按通知就能直接語音或拍收據，10 秒記完——絕不發送廣告。"
+            "value": "長按通知就能直接語音或拍收據，10 秒記完。"
           }
         }
       }
@@ -5133,18 +5133,18 @@
         }
       }
     },
-    "開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定——絕不發送任何廣告。": {
+    "開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Turn on daily reminders. Long-press a notification to log by voice or snap a receipt in 10 seconds — never any ads."
+            "value": "Turn on daily reminders. Long-press a notification to log by voice or snap a receipt in 10 seconds."
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定——絕不發送任何廣告。"
+            "value": "開啟每日記帳提醒，長按通知就能直接語音記帳或拍收據，10 秒搞定。"
           }
         }
       }

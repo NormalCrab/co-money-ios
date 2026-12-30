@@ -145,7 +145,7 @@ struct HomeView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(isDenied ? "還沒開啟通知權限" : "開啟每日記帳提醒")
                         .font(.subheadline.weight(.semibold))
-                    Text("長按通知就能直接語音或拍收據，10 秒記完——絕不發送廣告。")
+                    Text("長按通知就能直接語音或拍收據，10 秒記完。")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
