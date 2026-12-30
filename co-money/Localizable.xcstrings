@@ -725,6 +725,22 @@
         }
       }
     },
+    "使用需求或備註（選填）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How do you plan to use co-money? (optional)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用需求或備註（選填）"
+          }
+        }
+      }
+    },
     "修改": {
       "localizations": {
         "en": {
@@ -1009,6 +1025,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "全部捨棄"
+          }
+        }
+      }
+    },
+    "兩次輸入的密碼不一致": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passwords do not match."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兩次輸入的密碼不一致"
           }
         }
       }
@@ -1733,6 +1765,22 @@
         }
       }
     },
+    "審核通過後，我們會將搶先體驗邀請碼寄到您的電子郵件。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Once approved, we will email your Early Access invite code."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "審核通過後，我們會將搶先體驗邀請碼寄到您的電子郵件。"
+          }
+        }
+      }
+    },
     "對方接受後會成為一般成員。每個人最多只能屬於一個家庭帳本。": {
       "localizations": {
         "en": {
@@ -1809,6 +1857,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "已收到你的回報，謝謝！"
+          }
+        }
+      }
+    },
+    "已收到您的申請！": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request Received!"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已收到您的申請！"
           }
         }
       }
@@ -1957,6 +2021,22 @@
         }
       }
     },
+    "帳號資訊": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account Info"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "帳號資訊"
+          }
+        }
+      }
+    },
     "幣別": {
       "localizations": {
         "en": {
@@ -1969,6 +2049,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "幣別"
+          }
+        }
+      }
+    },
+    "建立新帳號": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Create Account"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建立新帳號"
           }
         }
       }
@@ -2097,6 +2193,22 @@
         }
       }
     },
+    "您的電子郵件僅用於寄送邀請碼，絕不會提供給第三方。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your email is only used to send your Early Access invite code and will never be shared."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "您的電子郵件僅用於寄送邀請碼，絕不會提供給第三方。"
+          }
+        }
+      }
+    },
     "成員": {
       "localizations": {
         "en": {
@@ -2141,6 +2253,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "我們會盡快查看並持續改進。"
+          }
+        }
+      }
+    },
+    "我已閱讀並同意服務條款與隱私權政策": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I have read and agree to the Terms of Service and Privacy Policy"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "我已閱讀並同意服務條款與隱私權政策"
           }
         }
       }
@@ -3233,6 +3361,22 @@
         }
       }
     },
+    "無法取得最新註冊設定，已先顯示邀請碼欄位。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not load registration settings. Showing the invite code field for now."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法取得最新註冊設定，已先顯示邀請碼欄位。"
+          }
+        }
+      }
+    },
     "照片壓縮失敗": {
       "localizations": {
         "en": {
@@ -3293,6 +3437,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "用這筆的內容建立每期自動記帳的規則，例如房租、訂閱。"
+          }
+        }
+      }
+    },
+    "申請搶先體驗": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request Early Access"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請搶先體驗"
+          }
+        }
+      }
+    },
+    "申請邀請碼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request Invite Code"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請邀請碼"
           }
         }
       }
@@ -3393,18 +3569,18 @@
         }
       }
     },
-    "目前採邀請制開放。有邀請碼的話，請先到網頁版註冊帳號。": {
+    "目前為限量搶先體驗，沒有邀請碼？": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Currently invite-only. If you have an invite code, sign up on the web first."
+            "value": "Early Access — Don’t have an invite code?"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "目前採邀請制開放。有邀請碼的話，請先到網頁版註冊帳號。"
+            "value": "目前為限量搶先體驗，沒有邀請碼？"
           }
         }
       }
@@ -3473,6 +3649,22 @@
         }
       }
     },
+    "確認密碼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Confirm Password"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "確認密碼"
+          }
+        }
+      }
+    },
     "私人": {
       "localizations": {
         "en": {
@@ -3485,6 +3677,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "私人"
+          }
+        }
+      }
+    },
+    "稱呼（選填）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name (optional)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "稱呼（選填）"
           }
         }
       }
@@ -3873,6 +4081,22 @@
         }
       }
     },
+    "註冊": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign Up"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "註冊"
+          }
+        }
+      }
+    },
     "語言": {
       "localizations": {
         "en": {
@@ -4193,6 +4417,22 @@
         }
       }
     },
+    "返回註冊頁": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back to Sign Up"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回註冊頁"
+          }
+        }
+      }
+    },
     "退出「%@」？": {
       "localizations": {
         "en": {
@@ -4317,6 +4557,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "送出時會自動附上最近一次錯誤的追蹤編號（%@）與簡要錯誤紀錄，協助我們排查問題。"
+          }
+        }
+      }
+    },
+    "送出申請": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Submit Request"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "送出申請"
           }
         }
       }
@@ -4509,6 +4765,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "邀請成員"
+          }
+        }
+      }
+    },
+    "邀請碼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Invite Code"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "邀請碼"
           }
         }
       }
@@ -5033,6 +5305,38 @@
           "stringUnit": {
             "state": "translated",
             "value": "離線時不能設定匯率。這筆會先存起來；送出時如果還沒有匯率，會到「待處理」讓你補上換算後的金額。"
+          }
+        }
+      }
+    },
+    "電子郵件": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電子郵件"
+          }
+        }
+      }
+    },
+    "電子郵件（必填）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Email (required)"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電子郵件（必填）"
           }
         }
       }

@@ -10,6 +10,7 @@ struct LoginView: View {
     @State private var password = ""
     @State private var error: String?
     @State private var isSubmitting = false
+    @State private var showRegister = false
 
     var body: some View {
         NavigationStack {
@@ -42,18 +43,31 @@ struct LoginView: View {
                     }
                     .disabled(username.isEmpty || password.isEmpty || isSubmitting)
                 }
-                Section {
-                    Text("目前採邀請制開放。有邀請碼的話，請先到網頁版註冊帳號。")
+                if !isRelogin {
+                    Section {
+                        Button {
+                            showRegister = true
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Text("建立新帳號")
+                                Spacer()
+                            }
+                        }
+                    } footer: {
+                        HStack(spacing: 16) {
+                            Link("服務條款", destination: AppModel.termsURL)
+                            Link("隱私權政策", destination: AppModel.privacyURL)
+                        }
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
-                    HStack(spacing: 16) {
-                        Link("服務條款", destination: AppModel.termsURL)
-                        Link("隱私權政策", destination: AppModel.privacyURL)
+                        .padding(.top, 4)
                     }
-                    .font(.footnote)
                 }
             }
             .navigationTitle(isRelogin ? "重新登入" : "家庭記帳")
+        }
+        .sheet(isPresented: $showRegister) {
+            RegisterView()
         }
         .onAppear {
             if isRelogin { username = model.username }

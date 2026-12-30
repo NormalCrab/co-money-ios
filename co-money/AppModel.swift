@@ -639,6 +639,52 @@ final class AppModel {
 
     static let termsURL = URL(string: "https://codai8.com/terms/")!
     static let privacyURL = URL(string: "https://codai8.com/privacy/")!
+    static let currentTermsVersion = "2026-12"
+    static let currentPrivacyVersion = "2026-12"
+
+    func authConfig() async throws -> AuthConfig {
+        try await api.session.authConfig()
+    }
+
+    func register(username: String, email: String, password: String, password2: String,
+                  inviteCode: String?) async throws {
+        try await api.session.register(
+            username: username,
+            password: password,
+            password2: password2,
+            email: email,
+            inviteCode: inviteCode,
+            termsVersion: Self.currentTermsVersion,
+            privacyVersion: Self.currentPrivacyVersion
+        )
+        // 若註冊回應本身帶 token，直接完成登入狀態；否則用剛註冊的帳密登入。
+        if await api.session.isLoggedIn {
+            let newUser = await api.session.userId
+            if newUser != userId {
+                cache.clear()
+                clearData()
+            }
+            userId = newUser
+            self.username = username
+            UserDefaults.standard.set(username, forKey: usernameKey)
+            UserDefaults.standard.set(newUser, forKey: lastUserKey)
+            needsRelogin = false
+            phase = .ready
+            await syncNow()
+        } else {
+            try await login(username: username, password: password)
+        }
+    }
+
+    func requestInvite(email: String, name: String, note: String) async throws {
+        let trimmedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedNote = note.trimmingCharacters(in: .whitespacesAndNewlines)
+        try await api.session.requestInvite(InviteRequestInput(
+            email: email.trimmingCharacters(in: .whitespacesAndNewlines),
+            name: trimmedName.isEmpty ? nil : trimmedName,
+            note: trimmedNote.isEmpty ? nil : trimmedNote
+        ))
+    }
 
     func refreshConsent() async {
         guard let fetched = try? await api.accountConsent() else { return }

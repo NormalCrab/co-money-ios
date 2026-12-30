@@ -197,4 +197,79 @@ struct AccountAndComplianceTests {
         #expect(Ledger.localizedDisplayName("alex's Personal", language: .traditionalChinese) == "alex的私人帳本")
         #expect(Ledger.localizedDisplayName("東京旅遊", language: .english) == "東京旅遊")
     }
+
+    @Test("取得註冊設定（require_invite_code true / false）與申請邀請碼")
+    func authConfigAndInviteRequest() async throws {
+        let transport = FakeTransport { req in
+            if req.fullPath == "/api/auth/config/" {
+                #expect(req.method == "GET")
+                #expect(req.headers["Authorization"] == nil)
+                #expect(req.headers["X-App-Version"] == "1.0")
+                return json(200, #"{"require_invite_code": true}"#)
+            }
+            if req.fullPath == "/api/auth/invite-requests/" {
+                #expect(req.method == "POST")
+                #expect(req.headers["Authorization"] == nil)
+                let email = req.bodyJSON["email"] as? String
+                if email == "rate@example.com" {
+                    return json(429, #"{"detail": "Too many requests.", "code": "throttled"}"#)
+                }
+                return json(201, #"{"detail": "Your invite request has been received."}"#)
+            }
+            return json(404, "{}")
+        }
+        let session = AuthSession(baseURL: baseURL, transport: transport, store: InMemoryTokenStore(), appVersion: "1.0")
+
+        let config = try await session.authConfig()
+        #expect(config.requireInviteCode == true)
+
+        try await session.requestInvite(InviteRequestInput(email: "user@example.com", name: "Alex", note: "Family budgeting"))
+        let reqBody = transport.requests[1].bodyJSON
+        #expect(reqBody["email"] as? String == "user@example.com")
+        #expect(reqBody["name"] as? String == "Alex")
+        #expect(reqBody["note"] as? String == "Family budgeting")
+
+        do {
+            try await session.requestInvite(InviteRequestInput(email: "rate@example.com"))
+            Issue.record("Expected throttled error")
+        } catch let error as APIError {
+            #expect(error.code == "throttled")
+        }
+    }
+
+    @Test("邀請碼註冊 payload（含 password2 / 省略 invite_code）與邀請碼錯誤代碼本地化")
+    func inviteRegisterAndErrorCodes() async throws {
+        let transport = FakeTransport { req in
+            #expect(req.fullPath == "/api/auth/register/")
+            return json(201, #"{"id": 1, "username": "alex"}"#)
+        }
+        let session = AuthSession(baseURL: baseURL, transport: transport, store: InMemoryTokenStore())
+
+        // 帶邀請碼註冊
+        try await session.register(
+            username: "alex", password: "StrongPassword123!", password2: "StrongPassword123!",
+            email: "alex@example.com", inviteCode: "8K4P-9X2Q",
+            termsVersion: "2026-12", privacyVersion: "2026-12"
+        )
+        let body1 = transport.requests[0].bodyJSON
+        #expect(body1["password2"] as? String == "StrongPassword123!")
+        #expect(body1["invite_code"] as? String == "8K4P-9X2Q")
+        #expect(body1["terms_version"] as? String == "2026-12")
+        #expect(body1["privacy_version"] as? String == "2026-12")
+
+        // 不需邀請碼時省略 invite_code
+        try await session.register(
+            username: "open", password: "StrongPassword123!", password2: "StrongPassword123!",
+            email: "open@example.com", inviteCode: nil,
+            termsVersion: "2026-12", privacyVersion: "2026-12"
+        )
+        let body2 = transport.requests[1].bodyJSON
+        #expect(body2["invite_code"] == nil)
+
+        // 驗證 5 個錯誤代碼的中英文對應
+        for code in ["invite_code_required", "invite_code_invalid", "invite_code_already_used", "invite_code_expired", "throttled"] {
+            #expect(APIError.localizedMessage(forCode: code, language: .traditionalChinese) != nil)
+            #expect(APIError.localizedMessage(forCode: code, language: .english) != nil)
+        }
+    }
 }

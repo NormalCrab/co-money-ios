@@ -26,6 +26,39 @@ public final class InMemoryTokenStore: TokenStore, @unchecked Sendable {
     }
 }
 
+/// 註冊設定（`GET /api/auth/config/`，公開）。
+public struct AuthConfig: Codable, Sendable, Hashable {
+    public var requireInviteCode: Bool
+
+    public init(requireInviteCode: Bool) {
+        self.requireInviteCode = requireInviteCode
+    }
+}
+
+/// 申請邀請碼請求（`POST /api/auth/invite-requests/`，公開）。
+public struct InviteRequestInput: Encodable, Sendable, Hashable {
+    public var email: String
+    public var name: String?
+    public var note: String?
+
+    public init(email: String, name: String? = nil, note: String? = nil) {
+        self.email = email
+        self.name = name
+        self.note = note
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case email, name, note
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(email, forKey: .email)
+        if let name, !name.isEmpty { try container.encode(name, forKey: .name) }
+        if let note, !note.isEmpty { try container.encode(note, forKey: .note) }
+    }
+}
+
 /// 登入狀態與 token 換發（ios-design §3.3）。
 ///
 /// - refresh token 每次使用都會換一張新的，新的兩張都要存起來，否則下次就被登出。
@@ -71,25 +104,80 @@ public actor AuthSession {
         store.save(try decodeTokens(response.body))
     }
 
-    public func register(username: String, password: String, email: String? = nil, inviteCode: String? = nil,
-                         termsVersion: String? = nil, privacyVersion: String? = nil,
+    /// 取得公開註冊設定（決定是否顯示邀請碼欄位）。
+    public func authConfig() async throws -> AuthConfig {
+        var headers = ["Accept": "application/json"]
+        if let appVersion, !appVersion.isEmpty { headers["X-App-Version"] = appVersion }
+        let response: HTTPResponse
+        do {
+            response = try await transport.send(HTTPRequest(
+                method: "GET", url: baseURL.appendingPathComponent("api/auth/config/"), headers: headers))
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw APIError.offline(String(describing: error))
+        }
+        guard (200..<300).contains(response.status) else {
+            let error = APIError.from(status: response.status, body: response.body)
+            diagnostics?.recordResponse(method: "GET", path: "api/auth/config/", response: response, error: error)
+            throw error
+        }
+        diagnostics?.recordResponse(method: "GET", path: "api/auth/config/", response: response)
+        do {
+            return try APICoding.decoder().decode(AuthConfig.self, from: response.body)
+        } catch {
+            throw APIError.decoding("AuthConfig：\(error)")
+        }
+    }
+
+    public func register(username: String, password: String, password2: String? = nil, email: String? = nil,
+                         inviteCode: String? = nil, termsVersion: String? = nil, privacyVersion: String? = nil,
                          aiParsingConsent: Bool? = nil) async throws {
-        var payload: [String: Any] = ["username": username, "password": password]
+        var payload: [String: Any] = ["username": username, "password": password, "password2": password2 ?? password]
         if let email, !email.isEmpty { payload["email"] = email }
         if let inviteCode, !inviteCode.isEmpty { payload["invite_code"] = inviteCode }
         if let termsVersion { payload["terms_version"] = termsVersion }
         if let privacyVersion { payload["privacy_version"] = privacyVersion }
         if let aiParsingConsent { payload["ai_parsing_consent"] = aiParsingConsent }
         let body = try JSONSerialization.data(withJSONObject: payload)
-        let response = try await post("api/auth/register/", body: body)
+        let response: HTTPResponse
+        do {
+            response = try await post("api/auth/register/", body: body)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw APIError.offline(String(describing: error))
+        }
         guard (200..<300).contains(response.status) else {
             let error = APIError.from(status: response.status, body: response.body)
             diagnostics?.recordResponse(method: "POST", path: "api/auth/register/", response: response, error: error)
             throw error
         }
-        diagnostics?.recordResponse(method: "POST", path: "api/auth/register/", response: response)
         if let tokens = try? decodeTokens(response.body) {
             store.save(tokens)
+        }
+    }
+
+    /// 申請搶先體驗邀請碼（公開，不需 Token）。
+    public func requestInvite(_ input: InviteRequestInput) async throws {
+        let body: Data
+        do {
+            body = try APICoding.encoder().encode(input)
+        } catch {
+            throw APIError.decoding("InviteRequestInput：\(error)")
+        }
+        let response: HTTPResponse
+        do {
+            response = try await post("api/auth/invite-requests/", body: body)
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw APIError.offline(String(describing: error))
+        }
+        guard (200..<300).contains(response.status) else {
+            let error = APIError.from(status: response.status, body: response.body)
+            diagnostics?.recordResponse(method: "POST", path: "api/auth/invite-requests/", response: response, error: error)
+            throw error
         }
     }
 

@@ -128,6 +128,14 @@ public enum APIError: Error, Hashable, Sendable {
             localized("這筆回報編號已被使用，請重試。", "This report ID is already in use. Please try again.", language)
         case "throttled":
             localized("送出太頻繁，請稍後再試。", "Too many requests. Please try again later.", language)
+        case "invite_code_required":
+            localized("請填寫邀請碼。", "Please enter an invite code.", language)
+        case "invite_code_invalid":
+            localized("邀請碼無效或已停用。", "This invite code is invalid or inactive.", language)
+        case "invite_code_already_used":
+            localized("此邀請碼已被使用過。", "This invite code has already been used.", language)
+        case "invite_code_expired":
+            localized("此邀請碼已過期。", "This invite code has expired.", language)
         case "ai_consent_required", "ai_parsing_consent_required":
             localized("請先同意第三方 AI 解析服務再使用此功能。",
                       "Please agree to third-party AI parsing before using this feature.",
