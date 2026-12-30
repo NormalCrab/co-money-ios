@@ -3329,6 +3329,22 @@
         }
       }
     },
+    "沒有邀請碼？申請搶先體驗邀請碼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Don’t have an invite code? Request Early Access"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沒有邀請碼？申請搶先體驗邀請碼"
+          }
+        }
+      }
+    },
     "沒有預算金額": {
       "localizations": {
         "en": {
@@ -3457,6 +3473,22 @@
         }
       }
     },
+    "申請搶先體驗邀請碼": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Request Early Access Invite"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "申請搶先體驗邀請碼"
+          }
+        }
+      }
+    },
     "申請邀請碼": {
       "localizations": {
         "en": {
@@ -3565,22 +3597,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "目前帳本"
-          }
-        }
-      }
-    },
-    "目前為限量搶先體驗，沒有邀請碼？": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Early Access — Don’t have an invite code?"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "目前為限量搶先體驗，沒有邀請碼？"
           }
         }
       }
@@ -3741,6 +3757,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "等待重試"
+          }
+        }
+      }
+    },
+    "系統會自動從邀請申請帶入您的電子郵件，無需重複填寫。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your email will be filled in automatically from your invite request."
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系統會自動從邀請申請帶入您的電子郵件，無需重複填寫。"
           }
         }
       }

@@ -11,6 +11,7 @@ struct LoginView: View {
     @State private var error: String?
     @State private var isSubmitting = false
     @State private var showRegister = false
+    @State private var showRequestInvite = false
 
     var body: some View {
         NavigationStack {
@@ -54,6 +55,16 @@ struct LoginView: View {
                                 Spacer()
                             }
                         }
+                        Button {
+                            showRequestInvite = true
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Text("申請搶先體驗邀請碼")
+                                    .font(.subheadline)
+                                Spacer()
+                            }
+                        }
                     } footer: {
                         HStack(spacing: 16) {
                             Link("服務條款", destination: AppModel.termsURL)
@@ -68,6 +79,9 @@ struct LoginView: View {
         }
         .sheet(isPresented: $showRegister) {
             RegisterView()
+        }
+        .sheet(isPresented: $showRequestInvite) {
+            RequestInviteSheet()
         }
         .onAppear {
             if isRelogin { username = model.username }

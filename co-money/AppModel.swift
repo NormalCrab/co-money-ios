@@ -646,7 +646,7 @@ final class AppModel {
         try await api.session.authConfig()
     }
 
-    func register(username: String, email: String, password: String, password2: String,
+    func register(username: String, email: String?, password: String, password2: String,
                   inviteCode: String?) async throws {
         try await api.session.register(
             username: username,

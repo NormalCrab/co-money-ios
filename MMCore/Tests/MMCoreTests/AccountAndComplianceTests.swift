@@ -245,13 +245,14 @@ struct AccountAndComplianceTests {
         }
         let session = AuthSession(baseURL: baseURL, transport: transport, store: InMemoryTokenStore())
 
-        // 帶邀請碼註冊
+        // 帶邀請碼註冊（邀請制下省略 email，由後端自動從申請表帶入）
         try await session.register(
             username: "alex", password: "StrongPassword123!", password2: "StrongPassword123!",
-            email: "alex@example.com", inviteCode: "8K4P-9X2Q",
+            email: nil, inviteCode: "8K4P-9X2Q",
             termsVersion: "2026-12", privacyVersion: "2026-12"
         )
         let body1 = transport.requests[0].bodyJSON
+        #expect(body1["email"] == nil)
         #expect(body1["password2"] as? String == "StrongPassword123!")
         #expect(body1["invite_code"] as? String == "8K4P-9X2Q")
         #expect(body1["terms_version"] as? String == "2026-12")

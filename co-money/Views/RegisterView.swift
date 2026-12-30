@@ -28,7 +28,7 @@ struct RegisterView: View {
 
     private var canSubmit: Bool {
         !trimmedUsername.isEmpty
-            && !trimmedEmail.isEmpty
+            && (requireInviteCode || !trimmedEmail.isEmpty)
             && passwordsMatch
             && agreedToTerms
             && (!requireInviteCode || !trimmedInviteCode.isEmpty)
@@ -51,27 +51,6 @@ struct RegisterView: View {
                     }
                 }
 
-                Section("帳號資訊") {
-                    TextField("帳號", text: $username)
-                        .textContentType(.username)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    TextField("電子郵件", text: $email)
-                        .textContentType(.emailAddress)
-                        .keyboardType(.emailAddress)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                    SecureField("密碼", text: $password)
-                        .textContentType(.newPassword)
-                    SecureField("確認密碼", text: $password2)
-                        .textContentType(.newPassword)
-                    if !password2.isEmpty && !passwordsMatch {
-                        Text("兩次輸入的密碼不一致")
-                            .font(.footnote)
-                            .foregroundStyle(Palette.warning)
-                    }
-                }
-
                 if requireInviteCode {
                     Section {
                         TextField("XXXX-XXXX", text: $inviteCode)
@@ -85,11 +64,30 @@ struct RegisterView: View {
                     } header: {
                         Text("邀請碼")
                     } footer: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("目前為限量搶先體驗，沒有邀請碼？")
-                            Button("申請邀請碼") { showRequestInvite = true }
-                                .font(.footnote.weight(.semibold))
-                        }
+                        Text("系統會自動從邀請申請帶入您的電子郵件，無需重複填寫。")
+                    }
+                }
+
+                Section("帳號資訊") {
+                    TextField("帳號", text: $username)
+                        .textContentType(.username)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    if !requireInviteCode {
+                        TextField("電子郵件", text: $email)
+                            .textContentType(.emailAddress)
+                            .keyboardType(.emailAddress)
+                            .textInputAutocapitalization(.never)
+                            .autocorrectionDisabled()
+                    }
+                    SecureField("密碼", text: $password)
+                        .textContentType(.newPassword)
+                    SecureField("確認密碼", text: $password2)
+                        .textContentType(.newPassword)
+                    if !password2.isEmpty && !passwordsMatch {
+                        Text("兩次輸入的密碼不一致")
+                            .font(.footnote)
+                            .foregroundStyle(Palette.warning)
                     }
                 }
 
@@ -120,6 +118,21 @@ struct RegisterView: View {
                         }
                     }
                     .disabled(!canSubmit)
+                }
+
+                if requireInviteCode {
+                    Section {
+                        Button {
+                            showRequestInvite = true
+                        } label: {
+                            HStack {
+                                Spacer()
+                                Text("沒有邀請碼？申請搶先體驗邀請碼")
+                                    .font(.subheadline.weight(.medium))
+                                Spacer()
+                            }
+                        }
+                    }
                 }
             }
             .navigationTitle("建立新帳號")
@@ -158,7 +171,7 @@ struct RegisterView: View {
             do {
                 try await model.register(
                     username: trimmedUsername,
-                    email: trimmedEmail,
+                    email: requireInviteCode ? nil : trimmedEmail,
                     password: password,
                     password2: password2,
                     inviteCode: requireInviteCode ? trimmedInviteCode : nil
