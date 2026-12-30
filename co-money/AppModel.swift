@@ -113,6 +113,14 @@ final class AppModel {
         ledgers.first { $0.id == selectedLedgerId } ?? ledgers.first
     }
 
+    /// 帳本切換與標題顯示：直接由前端依類型顯示「個人／家庭」；若有多個家庭帳本才附上帳本名區分。
+    func ledgerTitle(_ ledger: Ledger) -> String {
+        if ledger.kind == .family, ledgers.filter({ $0.kind == .family }).count > 1 {
+            return "\(ledger.displayName) · \(ledger.name)"
+        }
+        return ledger.displayName
+    }
+
     var timeZone: TimeZone { selectedLedger?.timeZone ?? .current }
 
     var today: LocalDate { LocalDate(Date(), in: timeZone) }
@@ -724,13 +732,19 @@ final class AppModel {
         phase = .loggedOut
     }
 
-    /// 送出問題回報（自動附上最近一次錯誤的 X-Request-ID 與簡要錯誤 log）。
+    /// 送出問題回報（自動附上 App / iOS 版本、最近一次錯誤的 X-Request-ID 與簡要錯誤 log）。
     func submitFeedback(id: UUID, message: String) async throws -> FeedbackReport {
+        let info = Bundle.main.infoDictionary
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        let header = "Client: iOS \(UIDevice.current.systemVersion) / co-money \(version) (\(build))"
+        let errorLog = diagnostics.formattedLogSnapshot(maxLength: 19_500)
+        let snapshot = errorLog.map { "\(header)\n\($0)" } ?? header
         let input = FeedbackInput(
             id: id,
             message: message,
             relatedRequestId: diagnostics.lastErrorRequestId,
-            logSnapshot: diagnostics.formattedLogSnapshot()
+            logSnapshot: snapshot
         )
         return try await api.submitFeedback(input).value
     }

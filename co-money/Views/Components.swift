@@ -261,8 +261,8 @@ struct LedgerMenu: View {
         if model.ledgers.count > 1 {
             menu
         } else {
-            // 只有一個帳本時不用切換，只顯示名稱。
-            Text(model.selectedLedger?.displayName ?? String(localized: "帳本")).font(.headline)
+            // 只有一個帳本時不用切換，只顯示類型名稱。
+            Text(model.selectedLedger.map(model.ledgerTitle) ?? String(localized: "帳本")).font(.headline)
         }
     }
 
@@ -273,15 +273,15 @@ struct LedgerMenu: View {
                     Task { await model.selectLedger(ledger.id) }
                 } label: {
                     if ledger.id == model.selectedLedger?.id {
-                        Label(ledger.displayName, systemImage: "checkmark")
+                        Label(model.ledgerTitle(ledger), systemImage: "checkmark")
                     } else {
-                        Text(ledger.displayName)
+                        Text(model.ledgerTitle(ledger))
                     }
                 }
             }
         } label: {
             HStack(spacing: 4) {
-                Text(model.selectedLedger?.displayName ?? String(localized: "帳本")).font(.headline)
+                Text(model.selectedLedger.map(model.ledgerTitle) ?? String(localized: "帳本")).font(.headline)
                 Image(systemName: "chevron.down").font(.caption)
             }
             .foregroundStyle(.primary)

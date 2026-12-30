@@ -186,16 +186,13 @@ struct AccountAndComplianceTests {
         #expect(tag2.scheduled == .zero)
     }
 
-    @Test("預設帳本名稱依語言顯示中英文，自訂名稱維持原樣")
+    @Test("帳本顯示名稱由前端依個人／家庭類型決定中英文")
     func ledgerLocalizedDisplayName() {
-        #expect(Ledger.localizedDisplayName("家庭開銷", language: .english) == "Family Expenses")
-        #expect(Ledger.localizedDisplayName("私人帳本", language: .english) == "Personal")
-        #expect(Ledger.localizedDisplayName("alex的私人帳本", language: .english) == "alex's Personal")
-        #expect(Ledger.localizedDisplayName("alex 的私人帳本", language: .english) == "alex's Personal")
-        #expect(Ledger.localizedDisplayName("Family Expenses", language: .traditionalChinese) == "家庭開銷")
-        #expect(Ledger.localizedDisplayName("Personal", language: .traditionalChinese) == "私人帳本")
-        #expect(Ledger.localizedDisplayName("alex's Personal", language: .traditionalChinese) == "alex的私人帳本")
-        #expect(Ledger.localizedDisplayName("東京旅遊", language: .english) == "東京旅遊")
+        #expect(Ledger.localizedDisplayName(kind: .personal, fallbackName: "alex的私人帳本", language: .traditionalChinese) == "個人")
+        #expect(Ledger.localizedDisplayName(kind: .personal, fallbackName: "alex的私人帳本", language: .english) == "Personal")
+        #expect(Ledger.localizedDisplayName(kind: .family, fallbackName: "家庭開銷", language: .traditionalChinese) == "家庭")
+        #expect(Ledger.localizedDisplayName(kind: .family, fallbackName: "家庭開銷", language: .english) == "Family")
+        #expect(Ledger.localizedDisplayName(kind: nil, fallbackName: "東京旅遊", language: .english) == "東京旅遊")
     }
 
     @Test("取得註冊設定（require_invite_code true / false）與申請邀請碼")

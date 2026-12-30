@@ -13,9 +13,13 @@ struct RegisterView: View {
     @State private var inviteCode = ""
     @State private var agreedToTerms = false
 
-    @State private var requireInviteCode = true
+    @State private var requireInviteCode: Bool
     @State private var isLoadingConfig = true
     @State private var configLoadFailed = false
+
+    init(initialRequireInviteCode: Bool = false) {
+        _requireInviteCode = State(initialValue: initialRequireInviteCode)
+    }
 
     @State private var isSubmitting = false
     @State private var error: String?
@@ -158,6 +162,7 @@ struct RegisterView: View {
             requireInviteCode = config.requireInviteCode
         } catch {
             // 網路暫時失敗時降級保留邀請碼欄位，不阻塞畫面，並提供重試。
+            requireInviteCode = true
             configLoadFailed = true
         }
     }

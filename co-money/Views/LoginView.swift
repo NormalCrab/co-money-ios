@@ -12,6 +12,7 @@ struct LoginView: View {
     @State private var isSubmitting = false
     @State private var showRegister = false
     @State private var showRequestInvite = false
+    @State private var requireInviteCode = false
 
     var body: some View {
         NavigationStack {
@@ -55,14 +56,16 @@ struct LoginView: View {
                                 Spacer()
                             }
                         }
-                        Button {
-                            showRequestInvite = true
-                        } label: {
-                            HStack {
-                                Spacer()
-                                Text("申請搶先體驗邀請碼")
-                                    .font(.subheadline)
-                                Spacer()
+                        if requireInviteCode {
+                            Button {
+                                showRequestInvite = true
+                            } label: {
+                                HStack {
+                                    Spacer()
+                                    Text("申請搶先體驗邀請碼")
+                                        .font(.subheadline)
+                                    Spacer()
+                                }
                             }
                         }
                     } footer: {
@@ -78,13 +81,19 @@ struct LoginView: View {
             .navigationTitle(isRelogin ? "重新登入" : "家庭記帳")
         }
         .sheet(isPresented: $showRegister) {
-            RegisterView()
+            RegisterView(initialRequireInviteCode: requireInviteCode)
         }
         .sheet(isPresented: $showRequestInvite) {
             RequestInviteSheet()
         }
         .onAppear {
             if isRelogin { username = model.username }
+        }
+        .task {
+            guard !isRelogin else { return }
+            if let config = try? await model.authConfig() {
+                requireInviteCode = config.requireInviteCode
+            }
         }
     }
 

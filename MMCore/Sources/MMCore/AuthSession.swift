@@ -96,10 +96,11 @@ public actor AuthSession {
         let body = try JSONSerialization.data(withJSONObject: ["username": username, "password": password])
         let response = try await post("api/auth/login/", body: body)
         guard response.status == 200 else {
-            if response.status == 401 {
-                throw APIError.client(status: 401, message: localized("帳號或密碼錯誤", "Incorrect username or password"), fieldErrors: [:])
-            }
-            throw APIError.from(status: response.status, body: response.body)
+            let error: APIError = response.status == 401
+                ? .client(status: 401, message: localized("帳號或密碼錯誤", "Incorrect username or password"), fieldErrors: [:])
+                : .from(status: response.status, body: response.body)
+            diagnostics?.recordResponse(method: "POST", path: "api/auth/login/", response: response, error: error)
+            throw error
         }
         store.save(try decodeTokens(response.body))
     }

@@ -94,48 +94,16 @@ public struct Ledger: Codable, Hashable, Sendable, Identifiable {
 
     public var currency: String { baseCurrency ?? "TWD" }
 
-    /// 顯示用名稱：若是系統預設名稱則依目前語言顯示中／英文，自訂名稱維持原樣。
+    /// 前端顯示名稱：依帳本類型直接顯示「個人／家庭」（英文 Personal / Family），不依賴後端字串。
     public var displayName: String {
-        Self.localizedDisplayName(name)
+        Self.localizedDisplayName(kind: kind, fallbackName: name)
     }
 
-    public static func localizedDisplayName(_ name: String, language: AppLanguage = .current) -> String {
-        switch language {
-        case .english:
-            switch name {
-            case "私人帳本", "個人帳本": return "Personal"
-            case "家庭開銷": return "Family Expenses"
-            case "家庭帳本": return "Family"
-            default: break
-            }
-            for (suffix, enSuffix) in [
-                ("的私人帳本", "'s Personal"),
-                ("的個人帳本", "'s Personal"),
-                ("的家庭開銷", "'s Family Expenses"),
-                ("的家庭帳本", "'s Family"),
-            ] where name.hasSuffix(suffix) {
-                let owner = name.dropLast(suffix.count).trimmingCharacters(in: .whitespaces)
-                if !owner.isEmpty { return "\(owner)\(enSuffix)" }
-            }
-            return name
-        case .traditionalChinese:
-            switch name {
-            case "Personal", "Personal Ledger": return "私人帳本"
-            case "Family Expenses": return "家庭開銷"
-            case "Family", "Family Ledger": return "家庭帳本"
-            default: break
-            }
-            for (suffix, zhSuffix) in [
-                ("'s Personal Ledger", "的私人帳本"),
-                ("'s Personal", "的私人帳本"),
-                ("'s Family Expenses", "的家庭開銷"),
-                ("'s Family Ledger", "的家庭帳本"),
-                ("'s Family", "的家庭帳本"),
-            ] where name.hasSuffix(suffix) {
-                let owner = name.dropLast(suffix.count).trimmingCharacters(in: .whitespaces)
-                if !owner.isEmpty { return "\(owner)\(zhSuffix)" }
-            }
-            return name
+    public static func localizedDisplayName(kind: LedgerKind?, fallbackName: String, language: AppLanguage = .current) -> String {
+        switch kind {
+        case .personal: localized("個人", "Personal", language)
+        case .family: localized("家庭", "Family", language)
+        case nil: fallbackName
         }
     }
 }
@@ -148,7 +116,7 @@ public struct LedgerLite: Codable, Hashable, Sendable, Identifiable {
     public var timezone: String?
 
     public var displayName: String {
-        Ledger.localizedDisplayName(name)
+        Ledger.localizedDisplayName(kind: kind, fallbackName: name)
     }
 }
 
